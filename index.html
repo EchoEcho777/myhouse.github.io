@@ -421,7 +421,7 @@ const TRAVEL_PACK={
  }
 };
 
-const defaultState={state:null,completed:0,owned:[],placed:[],events:{},lastVisit:null,visitors:[],activeVisitors:[],grown:{},dailyDone:{},taskDay:null,gardenBuilt:false};let data=load(),tasks=[],month=new Date(),selectedDay=iso(new Date()),giftUnlocked=false;function load(){try{const raw=localStorage.getItem('myGardenSave');const saved=raw?JSON.parse(raw):{};let d={...defaultState,...saved};/* 旧版本会在打开页面时自动绘制花园；为已有存档做一次兼容迁移，只有全新存档才保持未建造状态。 */if(raw&&saved.gardenBuilt===undefined)d.gardenBuilt=true;if(!d.dailyDone)d.dailyDone={};if(d.taskDay!==iso(new Date())){d.taskDay=iso(new Date());d.dailyDone[d.taskDay]=[]}return d}catch(e){return {...defaultState,taskDay:iso(new Date()),dailyDone:{[iso(new Date())]:[]}}}}function todayDone(){const key=iso(new Date());if(data.taskDay!==key){data.taskDay=key;data.dailyDone[key]=[];tasks=[];save()}data.dailyDone[key]??=[];return data.dailyDone[key]}function save(){try{localStorage.setItem('myGardenSave',JSON.stringify(data));return true}catch(e){console.warn('Echo’s Garden：当前浏览环境无法写入本地存储，页面仍可继续显示。',e);return false}}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function record(type,text,extra={}){const now=new Date(),d=iso(now);data.events[d]??=[];data.events[d].push({type,text,time:now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:now.getTime(),...extra});save()}function dispositionInfo(id){return (data.giftDisposition||{})[id]||{count:0,lastDate:null}}function uniqueGift(){const today=new Date();const ownedIds=new Set((data.owned||[]).map(o=>o.id));const placedIds=new Set(data.placed||[]);const pool=gifts.filter(g=>{/* 图鉴里已有的礼物绝不重复赠送；摆在花园里的礼物也绝不重复。只有退还或丢弃后，才按冷却规则重新进入赠礼池。 */if(ownedIds.has(g.id)||placedIds.has(g.id))return false;const h=dispositionInfo(g.id);if(h.count>=3)return false;if(h.lastDate){const elapsed=(today-new Date(h.lastDate+'T00:00:00'))/86400000;if(elapsed<3)return false;}return true});return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
+const defaultState={state:null,completed:0,actionProgress:0,owned:[],placed:[],events:{},lastVisit:null,visitors:[],activeVisitors:[],grown:{},dailyDone:{},taskDay:null,gardenBuilt:false};let data=load(),tasks=[],month=new Date(),selectedDay=iso(new Date()),giftUnlocked=false;function load(){try{const raw=localStorage.getItem('myGardenSave');const saved=raw?JSON.parse(raw):{};let d={...defaultState,...saved};/* 旧版本会在打开页面时自动绘制花园；为已有存档做一次兼容迁移，只有全新存档才保持未建造状态。 */if(raw&&saved.gardenBuilt===undefined)d.gardenBuilt=true;if(!d.dailyDone)d.dailyDone={};if(saved.actionProgress===undefined||!Number.isFinite(Number(saved.actionProgress)))d.actionProgress=Number(d.completed||0)%3;if(d.taskDay!==iso(new Date())){d.taskDay=iso(new Date());d.dailyDone[d.taskDay]=[]}return d}catch(e){return {...defaultState,taskDay:iso(new Date()),dailyDone:{[iso(new Date())]:[]}}}}function todayDone(){const key=iso(new Date());if(data.taskDay!==key){data.taskDay=key;data.dailyDone[key]=[];tasks=[];save()}data.dailyDone[key]??=[];return data.dailyDone[key]}function save(){try{localStorage.setItem('myGardenSave',JSON.stringify(data));return true}catch(e){console.warn('Echo’s Garden：当前浏览环境无法写入本地存储，页面仍可继续显示。',e);return false}}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function record(type,text,extra={}){const now=new Date(),d=iso(now);data.events[d]??=[];data.events[d].push({type,text,time:now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:now.getTime(),...extra});save()}function dispositionInfo(id){return (data.giftDisposition||{})[id]||{count:0,lastDate:null}}function uniqueGift(){const today=new Date();const ownedIds=new Set((data.owned||[]).map(o=>o.id));const placedIds=new Set(data.placed||[]);const pool=gifts.filter(g=>{/* 图鉴里已有的礼物绝不重复赠送；摆在花园里的礼物也绝不重复。只有退还或丢弃后，才按冷却规则重新进入赠礼池。 */if(ownedIds.has(g.id)||placedIds.has(g.id))return false;const h=dispositionInfo(g.id);if(h.count>=3)return false;if(h.lastDate){const elapsed=(today-new Date(h.lastDate+'T00:00:00'))/86400000;if(elapsed<3)return false;}return true});return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
 
 // 扩充基础库存：这些内容常驻在本地基础库中，不依赖每周旅行包是否已经触发。
 const BASE_LIBRARY_EXPANSION={
@@ -671,6 +671,33 @@ const visitorFriends=[
 // 依赖 gifts、visitorFriends、taskBank 均完成初始化后，再合并扩充内容。
 gifts.push(...BASE_LIBRARY_EXPANSION.gifts.filter(x=>!gifts.some(g=>g.id===x.id)));
 visitorFriends.push(...BASE_LIBRARY_EXPANSION.animals.filter(x=>!visitorFriends.some(a=>a.id===x.id)));
+// 如果收藏列表因旧版存档兼容问题而显示为空，尝试从仍保留的事件记录恢复当前持有的礼物。
+// 按时间重放“收到 / 退还 / 丢弃”记录，避免把已退还或丢弃的礼物重新加回来。
+function recoverOwnedGiftsFromEvents(){
+ const events=[];
+ Object.entries(data.events||{}).forEach(([day,items])=>(items||[]).forEach((e,index)=>{
+  const time=Number(e.timestamp)||new Date(`${day}T${e.time||'00:00'}`).getTime()||0;
+  events.push({e,day,index,time});
+ }));
+ events.sort((a,b)=>a.time-b.time||a.day.localeCompare(b.day)||a.index-b.index);
+ const recovered=new Map();
+ for(const {e} of events){
+  const txt=String(e.text||'');
+  if(e.type==='gift'&&txt.startsWith('收到礼物：')){
+   const name=txt.slice('收到礼物：'.length).trim();
+   const g=gifts.find(x=>x.name===name);
+   if(g)recovered.set(g.id,{...g,received:e.timestamp?iso(new Date(e.timestamp)):undefined});
+  }else if(e.type==='gift_return'||e.type==='gift_discard'){
+   const m=txt.match(/^(?:退还给朋友|丢弃礼物)：(.+?)(?:（第\s*\d+次）)?$/);
+   if(m){const g=gifts.find(x=>x.name===m[1].trim());if(g)recovered.delete(g.id);}
+  }
+ }
+ const current=new Map((Array.isArray(data.owned)?data.owned:[]).filter(g=>g&&g.id).map(g=>[g.id,g]));
+ let changed=false;
+ for(const [id,g] of recovered){if(!current.has(id)){current.set(id,g);changed=true;}}
+ if(changed){data.owned=[...current.values()];const ownedIds=new Set(data.owned.map(g=>g.id));data.placed=(data.placed||[]).filter(id=>ownedIds.has(id));save();}
+}
+recoverOwnedGiftsFromEvents();
 for(const k of Object.keys(BASE_LIBRARY_EXPANSION.tasks)){for(const t of BASE_LIBRARY_EXPANSION.tasks[k])if(!taskBank[k].some(x=>x[0]===t[0]))taskBank[k].push(t);}
 
 // 旅行见闻沉淀成滋养型微行动：只需启动一下，不要求做完整件事。
@@ -945,7 +972,7 @@ async function travelTrip(){
  // 归来文案已在上方展示，避免重复覆盖。
  btn.textContent='小动物旅行团出发';btn.disabled=false;save();
 }
-function renderTasks(){document.querySelectorAll('#states button').forEach(b=>b.classList.toggle('selected',b.dataset.state===data.state));let intro=data.state==='bed'?'这一组会混合舒服的小动作和尝试坐起来的启动行动；坐起来是方向，不是硬性要求。':data.state==='sit'?'这一组会混合准备动作和尝试站起来的启动行动；站起来后可以停下。':data.state==='stand'?'这一组会混合身体微动作和迈出一步的启动行动；迈一步就算完成。':data.state==='room'?'这一组会混合感官微动作和滋养生活的启动行动，不追求做很多。':data.state==='out'?'这一组会混合观察周围的小动作和轻量探索行动，以安全、舒服为先。':data.state==='sleep'?'这里是睡前的小步骤：安顿好手机，让身体慢慢放松。无需全做，也不用为了打卡耽误睡觉。':data.state?'给你准备了几件轻轻的小事。做不了的话，换一个就好。':'先选一个状态，我再给你准备小行动。';document.getElementById('taskIntro').textContent=intro;document.getElementById('progressBar').style.width=(data.completed%3)/3*100+'%';document.getElementById('progressText').textContent=`本轮已完成 ${data.completed%3} / 3 件小事。完成三件，就会收到一份礼物。`;let list=document.getElementById('taskList');if(!data.state){list.innerHTML='<div class="empty">没有需要完成的事。<br>可以挑一项轻松的行动，也可以先休息。</div>';return}list.innerHTML=tasks.length?tasks.map((t,i)=>`<div class="task-row"><div class="task-copy"><strong>${t[0]}</strong><small>${t[1]}${data.state==='sleep'&&i===tasks.length-1?' 点下后就可以直接去做，不必回来打卡。':''}</small></div><button data-done="${i}">${data.state==='sleep'&&i===tasks.length-1?'晚安，去做吧':'我做到了'}</button></div>`).join(''):'<div class="empty">今天的行动都完成了。<br>让小动物们带来一些新的见闻吧。</div>';list.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>completeTask(Number(b.dataset.done)))}
+function renderTasks(){document.querySelectorAll('#states button').forEach(b=>b.classList.toggle('selected',b.dataset.state===data.state));let intro=data.state==='bed'?'这一组会混合舒服的小动作和尝试坐起来的启动行动；坐起来是方向，不是硬性要求。':data.state==='sit'?'这一组会混合准备动作和尝试站起来的启动行动；站起来后可以停下。':data.state==='stand'?'这一组会混合身体微动作和迈出一步的启动行动；迈一步就算完成。':data.state==='room'?'这一组会混合感官微动作和滋养生活的启动行动，不追求做很多。':data.state==='out'?'这一组会混合观察周围的小动作和轻量探索行动，以安全、舒服为先。':data.state==='sleep'?'这里是睡前的小步骤：安顿好手机，让身体慢慢放松。无需全做，也不用为了打卡耽误睡觉。':data.state?'给你准备了几件轻轻的小事。做不了的话，换一个就好。':'先选一个状态，我再给你准备小行动。';document.getElementById('taskIntro').textContent=intro;document.getElementById('progressBar').style.width=Math.min(Number(data.actionProgress)||0,3)/3*100+'%';document.getElementById('progressText').textContent=`本轮已完成 ${Math.min(Number(data.actionProgress)||0,3)} / 3 件小事。完成三件，就会收到一份礼物。`;let list=document.getElementById('taskList');if(!data.state){list.innerHTML='<div class="empty">没有需要完成的事。<br>可以挑一项轻松的行动，也可以先休息。</div>';return}list.innerHTML=tasks.length?tasks.map((t,i)=>`<div class="task-row"><div class="task-copy"><strong>${t[0]}</strong><small>${t[1]}${data.state==='sleep'&&i===tasks.length-1?' 点下后就可以直接去做，不必回来打卡。':''}</small></div><button data-done="${i}">${data.state==='sleep'&&i===tasks.length-1?'晚安，去做吧':'我做到了'}</button></div>`).join(''):'<div class="empty">今天的行动都完成了。<br>让小动物们带来一些新的见闻吧。</div>';list.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;completeTask(Number(b.dataset.done))})}
 function makeTasks(){
  if(!data.state)return;
  const done=todayDone();
@@ -971,7 +998,35 @@ function makeTasks(){
  }
  renderTasks()
 }
-function completeTask(i){let t=tasks[i];if(!t||todayDone().includes(t[0]))return;todayDone().push(t[0]);data.completed++;record('task',`完成小事：${t[0]}`);save();tasks=tasks.filter((x,j)=>j!==i);if(data.completed%3===0){const nextGift=uniqueGift();if(nextGift&&data.state==='sleep'){if(!data.owned.some(o=>o.id===nextGift.id))data.owned.push({...nextGift,received:iso(new Date())});record('gift',`收到礼物：${nextGift.name}`);save();showToast('朋友悄悄为你留好了一份礼物，已经收进收纳柜。今晚就不打扰你了，晚安。');tasks=[]}else if(nextGift){giftUnlocked=true;openGift(nextGift)}else{showToast('朋友们正在为你寻找合适的新礼物。今天先把这份小小的成就收好，新的惊喜会在合适的时候到来。');makeTasks()}}else if(data.state==='sleep'&&/关灯|关掉屏幕|关屏|闭上眼睛/.test(t[0])){showToast('好啦，接下来可以放下手机、关灯休息了。不必回来打卡，晚安。');tasks=[]}else{showToast(data.state==='sleep'?`这一步已经记下了：${t[0]}。慢慢来，准备好就去休息。`:`这件小事完成了：${t[0]}。谢谢你照顾自己。`);makeTasks()}renderTasks();renderCalendar()}
+function completeTask(i){
+ const t=tasks[i];
+ if(!t){makeTasks();renderTasks();return;}
+ const done=todayDone();
+ if(done.includes(t[0])){tasks=tasks.filter(x=>x[0]!==t[0]);makeTasks();renderTasks();showToast('这件行动已经记下了，我为你换了一组新的。');return;}
+ done.push(t[0]);
+ data.completed=(Number(data.completed)||0)+1;
+ data.actionProgress=(Number(data.actionProgress)||0)+1;
+ record('task',`完成小事：${t[0]}`);save();
+ tasks=tasks.filter((x,j)=>j!==i);
+ if(data.actionProgress>=3){
+  const nextGift=uniqueGift();
+  if(nextGift&&data.state==='sleep'){
+   if(!data.owned.some(o=>o.id===nextGift.id))data.owned.push({...nextGift,received:iso(new Date())});
+   data.actionProgress=0;record('gift',`收到礼物：${nextGift.name}`);save();
+   showToast('朋友悄悄为你留好了一份礼物，已经收进收纳柜。今晚就不打扰你了，晚安。');tasks=[];
+  }else if(nextGift){
+   data.actionProgress=0;save();giftUnlocked=true;openGift(nextGift);
+  }else{
+   // 礼物池暂时没有可赠送物品时，保留两步进度；完成下一件行动后会再次尝试发放。
+   data.actionProgress=2;save();showToast('朋友们正在整理一份新的礼物。你的行动已经记下，稍后再完成一件小事，就会重新为你寻找礼物。');makeTasks();
+  }
+ }else if(data.state==='sleep'&&/关灯|关掉屏幕|关屏|闭上眼睛/.test(t[0])){
+  showToast('好啦，接下来可以放下手机、关灯休息了。不必回来打卡，晚安。');tasks=[];
+ }else{
+  showToast(data.state==='sleep'?`这一步已经记下了：${t[0]}。慢慢来，准备好就去休息。`:`这件小事完成了：${t[0]}。谢谢你照顾自己。`);makeTasks();
+ }
+ renderTasks();renderCalendar();
+}
 function openGift(g){if(!giftUnlocked||!g)return;giftUnlocked=false;if(!data.owned.some(o=>o.id===g.id)){data.owned.push({...g,received:iso(new Date())})}record('gift',`收到礼物：${g.name}`);save();document.getElementById('modal').classList.add('gift-modal');document.getElementById('modal').innerHTML=`<h2>朋友为你带回了礼物</h2><div class="big-art">${giftIllustration(g,true)}</div><h2>${g.name}</h2><p class="muted">${g.desc}</p><p class="muted"><strong>礼物来源：</strong>${g.source}</p><div class="paper-card letter">${g.story}</div><div class="modal-actions gift-modal-actions"><button data-disposition="return">退还</button><button data-disposition="discard">丢弃</button>${data.gardenBuilt?'<button class="action" id="placeGift">放进花园</button>':''}<button id="keepGift">收好</button><button class="action" id="thankGiftNow">道谢</button></div>`;showModal();const placeGiftButton=document.getElementById('placeGift');if(placeGiftButton)placeGiftButton.onclick=()=>{if(!data.placed.includes(g.id))data.placed.push(g.id);record('garden',`将${g.name}放进花园`);save();closeModal();renderAll()};document.getElementById('thankGiftNow').onclick=()=>thankGift(g);document.getElementById('keepGift').onclick=()=>{closeModal();renderAll()};document.querySelectorAll('[data-disposition]').forEach(b=>b.onclick=()=>confirmDisposition(g,b.dataset.disposition));renderAll()}
 function confirmDisposition(g,how){document.getElementById('modal').classList.remove('gift-modal');const isReturn=how==='return';document.getElementById('modal').innerHTML=`<div class="muted">由你来决定</div><h2>${isReturn?'把礼物还给朋友？':'丢弃这份礼物？'}</h2><div class="big-art">${giftIllustration(g,true)}</div><p class="letter">${isReturn?'你可以把它好好交还给送礼的朋友。朋友会尊重你的选择，不会责怪你。':'这份礼物会从你的口袋和花园里移走。你不需要因为不喜欢一件东西而感到内疚。'}</p><div class="modal-actions"><button class="action" id="confirmDisposition">${isReturn?'确认退还':'确认丢弃'}</button><button id="cancelDisposition">再想想</button></div>`;showModal();document.getElementById('confirmDisposition').onclick=()=>{data.owned=data.owned.filter(x=>x.id!==g.id);data.placed=data.placed.filter(id=>id!==g.id);data.giftDisposition??={};const history=data.giftDisposition[g.id]||(data.giftDisposition[g.id]={count:0,lastDate:null});history.count++;history.lastDate=iso(new Date());record(isReturn?'gift_return':'gift_discard',`${isReturn?'退还给朋友':'丢弃礼物'}：${g.name}（第 ${history.count} 次）`);save();if(!isReturn){closeModal();renderAll();return}const dispositionReply=friendReturnReply(g,how);data.lastDispositionReply=dispositionReply;save();document.getElementById('modal').innerHTML=`<h2>朋友把礼物接了回去</h2><p class="letter">${dispositionReply}</p><div class="modal-actions"><button class="action" id="finishDisposition">好的</button></div>`;document.getElementById('finishDisposition').onclick=()=>{closeModal();renderAll()};renderAll()};document.getElementById('cancelDisposition').onclick=()=>{closeModal();renderAll()}}
 function chooseFreshReply(key, variants, keep=6){
@@ -1415,7 +1470,7 @@ function openLittleCall(friend){
 function showModal(){document.getElementById('modalBack').classList.add('show')}function closeModal(){document.getElementById('modalBack').classList.remove('show');document.getElementById('modal').classList.remove('thank-modal','gift-modal')}function showToast(msg){document.getElementById('modal').innerHTML=`<h2>做得很好 🌸</h2><p class="muted">${msg}</p><div class="modal-actions"><button class="action" id="toastOk">好</button></div>`;showModal();document.getElementById('toastOk').onclick=closeModal}
 function renderCollection(){
  let grid=document.getElementById('giftGrid');
- const retiredCount=gifts.filter(g=>dispositionInfo(g.id).count>=3).length;document.getElementById('collectionCount').textContent=`已收藏 ${data.owned.length} 份礼物 · 礼物库目前有 ${gifts.length} 种不同物品 · 有 ${retiredCount} 种礼物已告别花园`;
+ const ownedCount=(data.owned||[]).length;const placedCount=(data.placed||[]).filter(id=>(data.owned||[]).some(g=>g.id===id)).length;const discardedCount=Object.values(data.events||{}).flat().filter(e=>e&&e.type==='gift_discard').length;document.getElementById('collectionCount').textContent=`收藏了 ${ownedCount} 件礼物 · 正放在花园里 ${placedCount} 件 · 丢弃了 ${discardedCount} 件礼物`;
  grid.innerHTML=data.owned.length?data.owned.map(g=>`<div class="gift"><div class="gift-art">${giftIllustration(g,true)}</div><h3>${g.name}</h3><p>${g.desc}</p><p class="muted">来源：${g.source}</p><div class="gift-actions"><button data-gift="${g.id}">查看故事</button>${!data.placed.includes(g.id)?`<button data-place="${g.id}">放进花园</button>`:`<button data-unplace-card="${g.id}">从花园收回</button>`}<button data-thank-card="${g.id}">${(data.thanks||[]).some(t=>t.giftId===g.id)?'再次道谢':'道谢'}</button><button data-invite-owner="${g.id}">邀请主人</button><button data-return-card="${g.id}">退还给朋友</button><button data-discard-card="${g.id}">丢弃礼物</button></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">你的第一份礼物还在路上。<br>不着急，完成三件小小的事就会收到它。</div>';
  grid.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>{let g=data.owned.find(x=>x.id===b.dataset.gift);document.getElementById('modal').innerHTML=`<div class="big-art">${giftIllustration(g,true)}</div><h2>${g.name}</h2><p class="muted">${g.desc}</p><p class="muted"><strong>礼物来源：</strong>${g.source}</p><div class="paper-card letter">${g.story}</div><div class="modal-actions"><button class="action" id="detailOk">收好</button><button id="detailThank">道谢</button><button id="detailReturn">退还给朋友</button><button id="detailDiscard">丢弃这份礼物</button></div>`;showModal();document.getElementById('detailOk').onclick=closeModal;document.getElementById('detailThank').onclick=()=>thankGift(g);document.getElementById('detailReturn').onclick=()=>confirmDisposition(g,'return');document.getElementById('detailDiscard').onclick=()=>confirmDisposition(g,'discard')});
  grid.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{let id=b.dataset.place,g=data.owned.find(x=>x.id===id);if(!data.placed.includes(id))data.placed.push(id);record('garden',`将${g?.name||'礼物'}放进花园`);save();renderAll()});
