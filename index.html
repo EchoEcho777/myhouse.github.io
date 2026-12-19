@@ -1176,6 +1176,12 @@ function ensureAnimalLanguageVersions(friend){
  if(!friend||!friend.name)return [];
  data.indoorGeneratedLanguageVersions??=[];
  const existing=[...indoorTravelLanguageVersions,...data.indoorGeneratedLanguageVersions].filter(v=>v&&v.animalName===friend.name);
+ // 清理旧版本中曾被强行追加到每条回复末尾的旅行见闻，避免旧缓存继续重复出现突兀尾句。
+ for(const v of existing){if(!String(v.id||'').startsWith('generated_'))continue;
+  if(v.chat){if(typeof v.chat.available==='string')v.chat.available='我刚好把手边的事放下啦。现在可以听你说几句。';if(typeof v.chat.availableCall==='string')v.chat.availableCall='我把手边的事安顿好了，现在可以好好打电话。';}
+  const trip=({1:{detail:'屋檐下的雨滴和石板路边的小水洼',memory:'我记住了雨后旧街的一点安静，也记住了路上遇见的一份小善意。'},2:{detail:'风铃被风轻轻碰响，溪水绕过圆石头',memory:'我在溪桥边停了好一会儿，听风铃和溪水把不同的声音接在一起。'},3:{detail:'摊位收起时留下的灯光和热腾腾的点心香',memory:'集市快收摊时，我遇见一个愿意多等一会儿的人，这件小事一直留在心里。'}})[v.tripDay];
+  if(trip){for(const obj of [v.call,v.activities])if(obj&&typeof obj==='object')for(const key of Object.keys(obj)){const val=obj[key];if(typeof val==='string'){obj[key]=val.replace(trip.detail,'').replace(trip.memory,'').replace(/\s{2,}/g,' ').replace(/([。；，])\1+/g,'$1').trim();}else if(val&&typeof val==='object')for(const sub of Object.keys(val))if(typeof val[sub]==='string')val[sub]=val[sub].replace(trip.detail,'').replace(trip.memory,'').replace(/\s{2,}/g,' ').trim();}}
+ }
  if(existing.length>=3)return existing;
  const days=[
   {id:'day1',label:'第一天：雨后的旧街',place:'雨后旧街',detail:'屋檐下的雨滴和石板路边的小水洼',memory:'我记住了雨后旧街的一点安静，也记住了路上遇见的一份小善意。'},
@@ -1200,14 +1206,14 @@ function ensureAnimalLanguageVersions(friend){
   const activityLines={};
   for(const act of activitySets){
    const action=act.key==='delivery'?'把信或物件安全送到':act.key==='nest'?'把巢边的细枝整理稳当':act.key==='garden'?'照看好花苗':act.key==='shore'?'收拾好岸边的绳网':act.key==='swim'?'陪小伙伴练习游水':act.key==='wool'?'把棉线和织物收好':act.key==='tea'?'把茶点准备妥当':act.key==='workshop'?'把手边的工具和木屑收拾好':act.key==='parcel'?'把朋友的小包裹送到':act.key==='journal'?'把旅行册整理好':act.key==='market'?'帮朋友看好摊位':act.key==='pond'?'把溪边的小石头安顿好':act.key==='errand'?'替邻居把东西送到':act.key==='bakery'?'把面包摆放妥当':'把手边的小事做完';
-   activityLines[act.key]={chat:`我正在${action}，忙完这一小会儿就来找你。等空下来，我再把${trip.place}的新见闻讲给你听。`,call:`我手边还有一点事没做完，现在不方便好好通话；等${action}，我再打给你。${trip.detail}我也想讲给你听。`};
+   activityLines[act.key]={chat:`我正在${action}，忙完这一小会儿就来找你。`,call:`我手边还有一点事没做完，现在不方便好好通话；等${action}，我再打给你。`};
   }
   const memory=`${friend.name}的旅行见闻：${trip.memory} ${friend.mood||''}`.trim();
   const id=`generated_${String(friend.id||friend.name).replace(/[^\w一-鿿-]/g,'_')}_${trip.id}`;
   const v={id,tripId:`generated_${String(friend.id||friend.name).replace(/[^\w一-鿿-]/g,'_')}`,tripDay:day,tripLabel:trip.label,animalName:friend.name,species:friend.species,voiceNote:voice,travelMemory:memory,
-   chat:{available:`我刚好把手边的事放下啦。${memory} 现在可以听你说几句。`,availableCall:`我把手边的事安顿好了，现在可以好好打电话。${trip.detail}，等会儿也讲给你听。`,busy:`我正在${activity.key==='delivery'?'替朋友送东西':activity.key==='nest'?'整理巢边的细枝':activity.key==='garden'?'照看花苗':activity.key==='shore'?'帮忙收拾岸边':activity.key==='wool'?'收好手边的棉线':activity.key==='pond'?'安顿溪边的小石头':'忙完手边的一点事情'}，等做完再认真回你。`,note:`我刚从${trip.place}回来，还记得${trip.detail}。`},
+   chat:{available:`我刚好把手边的事放下啦。现在可以听你说几句。`,availableCall:`我把手边的事安顿好了，现在可以好好打电话。`,busy:`我正在${activity.key==='delivery'?'替朋友送东西':activity.key==='nest'?'整理巢边的细枝':activity.key==='garden'?'照看花苗':activity.key==='shore'?'帮忙收拾岸边':activity.key==='wool'?'收好手边的棉线':activity.key==='pond'?'安顿溪边的小石头':'忙完手边的一点事情'}，等做完再认真回你。`,note:`我刚从${trip.place}回来，还记得${trip.detail}。`},
    activities:activityLines,
-   call:Object.fromEntries(Object.keys(callBase).map(k=>[k,`${callBase[k][day-1]} ${day===1?trip.detail:day===2?trip.memory:trip.detail}`]))};
+   call:Object.fromEntries(Object.keys(callBase).map(k=>[k,callBase[k][day-1]]))};
   added.push(v);
  }
  data.indoorGeneratedLanguageVersions=data.indoorGeneratedLanguageVersions.filter(v=>!(v&&v.animalName===friend.name));
