@@ -40,6 +40,10 @@
 
 /* 花园场景、时段控制和旅行团只在「花园」页面显示；其他导航恢复独立页面布局。 */
 .app:not(.garden-page-active)>.scene-wrap,.app:not(.garden-page-active)>.time-control,.app:not(.garden-page-active)>.travel-card{display:none!important}
+
+/* 室内聊天：仅将底部“打电话”操作按钮设为柔和豆绿色 */
+.chat-modal #littleCallBtn{background:#dce8d5!important;border:1px solid #a8bea0!important;color:#40563d!important;}
+.chat-modal #littleCallBtn:active{background:#cbdcc2!important;}
 </style></head>
 <body><main class="app garden-page-active"><nav class="tabs"><button class="active" data-view="garden">花园</button><button data-view="indoors">室内</button><button data-view="tasks">行动</button><button data-view="collection">收藏</button><button data-view="calendar">记录</button></nav>
 <div class="scene-wrap"><div class="scene-caption"><span id="timeMood">今日的花园</span><span>慢慢来就好</span></div><div class="scene" id="scene"><div class="garden-building" role="status" aria-live="polite"><span class="building-flower" aria-hidden="true">✿</span><strong>给自己留一小片温柔的地方</strong><span>这里不必立刻变得完美。先从一片草地、一缕阳光开始，慢慢把喜欢的东西放进来。</span><button class="action" type="button" data-build-garden onclick="buildGardenNow(this)">建造花园</button></div></div></div><div class="time-control"><label for="gardenTimeSelect">花园时光</label><select id="gardenTimeSelect" aria-label="选择花园时段"><option value="auto">跟随当地时间</option><option value="dawn">清晨</option><option value="morning">上午</option><option value="noon">正午</option><option value="afternoon">午后</option><option value="dusk">傍晚</option><option value="night">夜晚</option><option value="deepnight">深夜</option></select><span class="time-hint" id="timeHint">天空会随着你设备的当地时间变化。</span></div><div class="paper-card travel-card"><h2 class="section-title">小动物们旅行团</h2><button class="action" id="travelBtn" type="button" onclick="travelTrip().catch(handleTravelTripError)">小动物旅行团出发</button><p class="note" id="travelStatus">远方的风捎来消息，朋友们也许正把旅途中的惊喜装进行囊。</p></div>
