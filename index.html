@@ -1477,9 +1477,15 @@ function gardenFreeVisitorPositions(){
 function gardenVisitorCapacity(){return {free:gardenFreeVisitorPositions().length,active:activeGardenVisitors().length};}
 function gardenIsFull(){const scene=document.getElementById('scene');if(!scene||scene.querySelector('.garden-building'))return false;return gardenFreeVisitorPositions().length===0;}
 function scheduleNextSpontaneousVisit(delay){data.nextVisitorKnockAt=Date.now()+(delay??(90000+Math.floor(Math.random()*120000)));save()}
+function showFullGardenVisitorPrompt(friend){
+ document.getElementById('modal').innerHTML=`<div class="muted">花园来访</div><h2>花园已经满啦</h2><div class="big-art">${visitorArt(friend,0)}</div><p class="letter">花园里的位置都被占满了，先空出一个位置，再让${friend.name}进来吧。</p><div class="modal-actions"><button class="action" id="waitVisitor">让它等下再来</button><button id="declineFullVisitor">婉拒来访</button></div>`;
+ showModal();
+ document.getElementById('waitVisitor').onclick=()=>{closeModal();document.getElementById('visitorText').textContent=`${friend.name}晚些时候再来。`;record('visit',`请${friend.name}稍后再来，花园暂时没有空位。`);scheduleNextSpontaneousVisit(60000);save();};
+ document.getElementById('declineFullVisitor').onclick=()=>declineSpontaneousVisitor(friend);
+}
 function welcomeSpontaneousVisitor(friend){
- if(gardenIsFull()){document.getElementById('visitorText').textContent='花园已经满啦，等空出位置后，再邀请其他朋友进来吧。';scheduleNextSpontaneousVisit(180000);closeModal();return;}
- const position=gardenFreeVisitorPositions()[0];if(!position){document.getElementById('visitorText').textContent='花园已经满啦，等空出位置后，再邀请其他朋友进来吧。';scheduleNextSpontaneousVisit(180000);closeModal();return;}
+ if(gardenIsFull()){showFullGardenVisitorPrompt(friend);return;}
+ const position=gardenFreeVisitorPositions()[0];if(!position){showFullGardenVisitorPrompt(friend);return;}
  const arrivedAt=Date.now();
  const visitor={...friend,id:'visitor_'+arrivedAt,arrivedAt,expiresAt:arrivedAt+randomVisitorStayDuration(),sceneLine:visitorCopy(friend,'scene'),scenePosition:position};
  data.activeVisitors??=[];data.activeVisitors.push(visitor);record('visit',`${friend.name}应邀来到花园。`);save();closeModal();renderAll();
@@ -1498,7 +1504,6 @@ function spontaneousVisitCheck(){
  if(!data.nextVisitorKnockAt){scheduleNextSpontaneousVisit();return;}
  if(now<data.nextVisitorKnockAt)return;
  if(document.getElementById('modalBack').classList.contains('show')){data.nextVisitorKnockAt=now+30000;save();return;}
- if(gardenIsFull()){document.getElementById('visitorText').textContent='花园已经满啦，等空出位置后，再邀请其他朋友进来吧。';scheduleNextSpontaneousVisit(180000);return;}
  const seen=new Set(data.spontaneousVisitorsToday||[]);const activeNames=new Set(activeGardenVisitors().map(v=>v.name));
  let pool=visitorFriends.filter(f=>f.name!=='棕色兔子'&&!seen.has(f.name)&&!activeNames.has(f.name)&&!(data.travelingVisitorNames||[]).includes(f.name));
  if(!pool.length){data.spontaneousVisitorsToday=[];pool=visitorFriends.filter(f=>f.name!=='棕色兔子'&&!activeNames.has(f.name)&&!(data.travelingVisitorNames||[]).includes(f.name));}
