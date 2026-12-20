@@ -16,7 +16,7 @@
   .paper-card>button{margin-left:auto;margin-right:0}
   .task-row button{flex:0 0 auto}
 }
-.indoors-kicker{font-size:10px;letter-spacing:.16em;color:#9a927b;margin-bottom:8px}.indoor-friend{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e9dfcd}.indoor-friend:last-child{border-bottom:0}.indoor-friend svg{width:48px;height:48px;flex:none}.indoor-friend .friend-copy{flex:1;min-width:0}.indoor-friend strong{font-size:14px;font-weight:normal}.indoor-friend small{display:block;font-size:12px;color:#8b8572;line-height:1.5;margin-top:3px}.indoor-friend button{font-size:12px;padding:7px 10px;flex:none}.indoor-recent-item{padding:9px 0;border-bottom:1px solid #e9dfcd;font-size:13px;line-height:1.65}.indoor-recent-item:last-child{border-bottom:0}.chat-log{display:flex;flex-direction:column;gap:9px;margin:14px 0}.chat-bubble{max-width:88%;padding:10px 12px;border-radius:12px;background:#eee8d9;line-height:1.7;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.chat-bubble.mine{align-self:flex-end;background:#dfe5d3}.chat-bubble.theirs{align-self:flex-start}.chat-compose{display:flex;gap:7px;align-items:flex-end}.chat-compose textarea{flex:1;min-width:0;resize:vertical;border:1px solid #d7c9ad;border-radius:8px;background:#fffdf7;padding:10px;font:inherit;line-height:1.6;color:var(--ink)}.call-screen{min-height:250px;border-radius:12px;background:linear-gradient(180deg,#e7e8d7,#f6ead8);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px}.call-screen svg{width:110px;height:110px}.call-pulse{width:12px;height:12px;border-radius:50%;background:#89906c;display:inline-block;margin-right:7px;box-shadow:0 0 0 5px #89906c22}.quick-replies,.call-choices{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.quick-replies button,.call-choices button{font-size:12px;line-height:1.45;padding:8px 10px;white-space:normal;text-align:left}.call-choices{justify-content:center}.call-choices button{background:#fffaf0;border-color:#d7c9ad}
+.indoors-kicker{font-size:10px;letter-spacing:.16em;color:#9a927b;margin-bottom:8px}.indoor-friend{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e9dfcd}.indoor-friend:last-child{border-bottom:0}.indoor-friend svg{width:48px;height:48px;flex:none}.indoor-friend .friend-copy{flex:1;min-width:0}.indoor-friend strong{font-size:14px;font-weight:normal}.indoor-friend small{display:block;font-size:12px;color:#8b8572;line-height:1.5;margin-top:3px}.indoor-friend button{font-size:12px;padding:7px 10px;flex:none}.chat-log{display:flex;flex-direction:column;gap:9px;margin:14px 0}.chat-bubble{max-width:88%;padding:10px 12px;border-radius:12px;background:#eee8d9;line-height:1.7;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.chat-bubble.mine{align-self:flex-end;background:#dfe5d3}.chat-bubble.theirs{align-self:flex-start}.chat-compose{display:flex;gap:7px;align-items:flex-end}.chat-compose textarea{flex:1;min-width:0;resize:vertical;border:1px solid #d7c9ad;border-radius:8px;background:#fffdf7;padding:10px;font:inherit;line-height:1.6;color:var(--ink)}.call-screen{min-height:250px;border-radius:12px;background:linear-gradient(180deg,#e7e8d7,#f6ead8);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px}.call-screen svg{width:110px;height:110px}.call-pulse{width:12px;height:12px;border-radius:50%;background:#89906c;display:inline-block;margin-right:7px;box-shadow:0 0 0 5px #89906c22}.quick-replies,.call-choices{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.quick-replies button,.call-choices button{font-size:12px;line-height:1.45;padding:8px 10px;white-space:normal;text-align:left}.call-choices{justify-content:center}.call-choices button{background:#fffaf0;border-color:#d7c9ad}
 
 /* 紧凑聊天窗：缩小动物头像，并尽量让操作区在同一屏内。 */
 .modal.chat-modal{display:flex;flex-direction:column;gap:5px;max-height:calc(100dvh - 12px);overflow:hidden;padding:12px 15px calc(12px + env(safe-area-inset-bottom));}
@@ -54,7 +54,6 @@
 <section class="view" id="indoors">
  
  <div class="paper-card"><h2 class="section-title">小动物朋友</h2><p class="muted">这里只会出现曾经来花园做客的朋友。它们会亲自回复你，如果现在忙着，也会告诉你晚一点再聊。</p><div id="indoorFriends" class="indoor-friends"><div class="empty">等有朋友来花园坐过，这里就会慢慢热闹起来。</div></div></div>
- <div class="paper-card"><h2 class="section-title">最近的消息</h2><div id="indoorRecent" class="indoor-recent"><p class="muted">你和朋友们的聊天会留在这里。</p></div></div>
 </section>
 <section class="view" id="tasks"><div class="paper-card"><h2 class="section-title">想从哪种轻松的行动开始？</h2><p class="muted">选一个接近当下的选项就好，也可以随时更换，不需要解释原因。</p><div class="status-grid" id="states"><button data-state="bed">🛏️<br>还躺在床上</button><button data-state="sit">☕<br>能坐起来，但不想动</button><button data-state="stand">🪴<br>能站起来，但不想走</button><button data-state="room">🌿<br>可以在房间里走动</button><button data-state="out">☁️<br>我现在在外面</button><button data-state="sleep">🌙<br>准备睡觉</button></div></div><div class="paper-card"><h2 class="section-title">行动</h2><p class="muted" id="taskIntro">挑一件此刻做起来比较轻松的事就好。</p><div class="progress"><span id="progressBar"></span></div><div class="muted" id="progressText">完成三件小事，就能收到一份礼物。</div><div id="taskList"></div><div class="modal-actions"><button id="newTasks">换一组行动</button></div><p class="note">可以随时换一组行动，不需要解释原因。完成三件小事后，朋友就会送来一份礼物。</p></div></section>
 <section class="view" id="collection"><div class="paper-card"><h2 class="section-title">收藏</h2><p class="muted">每一份礼物都有自己的小故事。收藏不需要集齐，也没有期限。</p><div class="muted" id="collectionCount"></div></div><div class="grid" id="giftGrid"></div></section>
@@ -1232,8 +1231,6 @@ function renderIndoors(){
  const friends=indoorFriendDirectory();
  box.innerHTML=friends.length?friends.map((f,i)=>{const signature=indoorFriendSignature(f);return `<div class="indoor-friend">${visitorArt(f,i)}<div class="friend-copy"><strong>${indoorEscape(f.name)}</strong><small>${indoorEscape(signature)}</small></div><button type="button" data-indoor-chat="${indoorEscape(f.name)}">发消息</button></div>`}).join(''):'<div class="empty">还没有朋友来花园做过客。等第一位小动物朋友来坐坐，它就会出现在这里。<br>不用着急。</div>';
  box.querySelectorAll('[data-indoor-chat]').forEach(b=>b.onclick=()=>openIndoorChat(b.dataset.indoorChat));
- const recent=document.getElementById('indoorRecent');const all=[];Object.entries(indoorMessages()).forEach(([name,msgs])=>(msgs||[]).forEach(m=>all.push({...m,name})));all.sort((a,b)=>(b.time||0)-(a.time||0));
- recent.innerHTML=all.length?all.slice(0,6).map(m=>`<div class="indoor-recent-item"><strong>${indoorEscape(m.name)}</strong> · ${indoorEscape(m.text)}</div>`).join(''):'<p class="muted">你和朋友们的聊天会留在这里。</p>';
 }
 const indoorBusyActivities={
  fox:[{key:'bakery',chat:'我还在面包铺帮忙收拾最后一批面包，等忙完再认真回你。',call:'我还在面包铺帮忙，暂时没法好好陪你通话。等事情安顿好，我们再聊，好吗？'},{key:'errand',chat:'我正替街角的朋友送一样东西，送到以后再来找你。',call:'我正在替朋友跑一趟腿，暂时没法好好陪你通话。等手边的事处理妥当，我们再接着聊，好吗？'}],
@@ -1289,7 +1286,7 @@ function indoorAvailabilityReply(friend,channel='chat',availability=indoorAvaila
   bear:{chat:'我把蜂蜜罐收好了，现在可以陪你聊一会儿。',call:'手边的事安顿好了，我现在有空接你的电话，可以好好聊一会儿。'},mouse:{chat:'麦穗已经收进小罐子啦，现在可以聊。',call:'小罐子放稳了，我现在有空接你的电话。'},rat:{chat:'木箱已经绑稳啦，我现在有空。',call:'我把麻绳收好了，现在可以接电话。'},badger:{chat:'篱笆修好了，工具也收起来了，可以慢慢聊。',call:'我把工具放好啦，现在有空接你的电话，可以好好聊一会儿。'},owl:{chat:'我把今晚的观察记好了，现在可以聊一会儿。',call:'星星已经记进小本子里了，我现在有空。'},seal:{chat:'我刚从水边歇下来，现在可以陪你聊。',call:'我已经回到岸边歇好了，可以接你的电话。'},lizard:{chat:'我晒够太阳啦，现在可以慢慢聊。',call:'我已经找好安静的石头，可以专心接你的电话。'}
 
  };
- if(availability.available){const line=(freeLines[friend.species]||freeLines.rabbit)[channel==='call'?'call':'chat'];return line;}
+ if(availability.available){const line=(freeLines[friend.species]||freeLines.rabbit)[channel==='call'?'call':'chat'];const personal=indoorPickLine(friend,'friend',channel==='call'?'call':'chat');return `${line}${personal}`;}
  const activities=indoorBusyActivities[friend.species]||indoorBusyActivities.rabbit;
  const activity=activities.find(x=>x.key===availability.activity)||activities[0];
  return activity[channel==='call'?'call':'chat'];
@@ -1395,6 +1392,15 @@ if(Array.isArray(data.indoorGeneratedLanguageVersions)){const savedVersions=new 
 // 4. 旅行更新只新增旅行故事、经历与礼物内容，不得改变既有角色台词或性格设定。
 // 5. 新增/修改台词须逐句检查角色一致性、上下文衔接、中文语感与标点；口语文案避免使用分号。
 // 6. 固定表达不等于机械重复：可以为不同情境预设多条定稿，但每条都须明确绑定情境和角色。
+// 7. 不同动物不得共用完全相同的聊天/电话成句；同物种角色也须按身份分配不同的固定候选句。
+// 8. 最近的消息汇总模块已移除；单只动物的聊天记录仍保留在各自聊天窗口和日历记录中。
+function indoorCharacterOrdinal(friend){
+ // 以项目内已定义的动物名单建立稳定顺序；同物种角色按身份分配不同的固定候选句。
+ const roster=[...(Array.isArray(visitorFriends)?visitorFriends:[]),...(Array.isArray(data.discoveredAnimals)?data.discoveredAnimals:[])];
+ const names=[...new Set(roster.filter(x=>x&&x.species===friend.species&&x.name).map(x=>String(x.name)))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+ const index=names.indexOf(String(friend.name));
+ return index<0?0:index;
+}
 function indoorPickLine(friend,kind,channel='chat',templateKey='default',templateSlot=0){
  const profile=indoorVoiceProfiles[friend.species]||indoorVoiceProfiles.rabbit;
  const version=indoorLanguageVersion(friend);
@@ -1426,12 +1432,12 @@ function indoorPickLine(friend,kind,channel='chat',templateKey='default',templat
  };
  const channelPool=channelPools[channel]||channelPools.chat;
  const uniqueLines=channelPool[friend.species]||{comfort:profile.comfort,story:profile.story,friend:profile.friend,humor:profile.humor};
- let pool=[...(uniqueLines[kind]||uniqueLines.friend)];
+ let pool=[...(uniqueLines[kind]||uniqueLines.friend),...(pools[kind]||[])];
  // 旅行见闻只保存在个人记忆和礼物故事中，不自动拼接进聊天或电话回复。
- pool.push(({fox:'我刚认真计划了今天，计划里最重要的一项是记得吃点好吃的。',rabbit:'我准备了一份胡萝卜清单，写完才发现清单上只有“胡萝卜”三个字。非常高效。',bird:'今日飞行报告：起飞成功，降落成功，途中忘记自己原本要去哪儿。',hedgehog:'我把茶点藏得太仔细，最后连自己都找不到。现在我决定给茶点画张地图。',turtle:'我的计划写得很满，第一项是：给计划留一点空白。',otter:'我刚刚想帅气地跳进水里，结果先把自己的尾巴打湿了。请替我保密。',sheep:'我找了半天的毛线团，最后发现它被我自己压在围巾下面了。',raccoon:'我列了个“不要忘记的事”清单，结果把清单忘在了桌上。只好再列一张。'})[friend.species]||'我刚想好好做一件事，结果先忘了自己要做什么。');
- // 角色台词采用固定映射：不按名字、旅行版本、时间或哈希抽取，不因旅行更新改变。
- // 同一动物在同一频道、同一交互类型下始终使用该类别的首条定稿台词。
- const pick=pool[0];
+ pool.push(({fox:'今日狐狸小报：尾巴暂时接管烦恼管理工作，请烦恼排队等候。',rabbit:'我准备了一份胡萝卜清单，写完才发现清单上只有“胡萝卜”三个字。非常高效。',bird:'今日飞行报告：起飞成功，降落成功，途中忘了自己原本要去哪儿。',hedgehog:'我把茶点藏得太仔细，最后连自己都找不到。现在我决定给茶点画张地图。',turtle:'我的旅行计划写得很满，第一项是：给计划留一点空白。',otter:'我刚刚想帅气地跳进水里，结果先把自己的尾巴打湿了。请替我保密。',sheep:'我找了半天的毛线团，最后发现它被我自己压在围巾下面了。',raccoon:'我列了个“不要忘记的事”清单，结果把清单忘在了桌上。只好再列一张。'})[friend.species]||'我刚想好好做一件事，结果先忘了自己要做什么。');
+ // 只从预先写定的台词中选取；同物种角色按稳定名单顺序分配不同候选句，不随机、不临场生成。
+ pool=[...new Set(pool.filter(x=>typeof x==='string'&&x.trim()))];
+ const pick=pool[indoorCharacterOrdinal(friend)%Math.max(1,pool.length)]||pool[0]||'我在听呢，你慢慢说。';
  return indoorSanitizeAnimalText(friend,pick);
 }
 function indoorStableChoice(friend,key,lines){
@@ -1564,8 +1570,8 @@ function openLittleCall(friend){
  let callRecorded=false;const states=[{key:'afraid',label:'我现在有点害怕',templateKey:'call_afraid'},{key:'lonely',label:'我有些孤单',templateKey:'call_lonely'},{key:'sad',label:'我好难过',templateKey:'call_sad'},{key:'story',label:'给我讲个温柔的小故事',templateKey:'call_story'},{key:'humor',label:'说点有趣的吧',templateKey:'call_humor'},{key:'quiet',label:'我不想说话，只想有谁陪着',templateKey:'call_quiet_company'}];
  const speciesReplies=indoorCallReplies[friend.species]||indoorCallReplies.rabbit;
  const callOpeningLines={fox:'我在这儿呢。怎么啦？你现在心里是什么感觉，愿意跟我说说吗？',rabbit:'我在呢。你现在是什么感觉？慢慢告诉我吧，我会认真听。',bird:'我听见你啦。我就在这里陪着你，现在心里是什么感觉？可以说给我听。',hedgehog:'我在这儿。你现在感觉怎么样？不用急，慢慢说，我听着。',turtle:'我在这里陪你。你此刻是什么感觉？我们可以慢慢说，不着急。',otter:'我在呀！你现在心里怎么样？说给我听听，我陪着你。',sheep:'我在呢，别着急。你现在是什么感觉？愿意的话，慢慢讲给我听。',raccoon:'我在这儿听着呢。你现在是什么感觉？从哪里开始说都可以。',duck:'我在呢！你现在心里是什么感觉？慢慢告诉我，我陪你听、陪你说。',bear:'我在呢。你现在感觉怎么样？慢慢说，我会在这里陪着你。',mouse:'我在这儿呢。你现在是什么感觉？哪怕只是一点点，也可以告诉我。',rat:'我在，放心说。你现在是什么感觉？咱们可以一起理一理。',badger:'我在这儿。现在感觉怎么样？有话就慢慢说，我听着呢。',owl:'我在听。你现在是什么感觉？不必急着整理好语言，慢慢告诉我。',seal:'我在呀，先靠岸歇一会儿。你现在是什么感觉？我陪你慢慢说。',lizard:'我在这儿陪你呢。你现在心里是什么感觉？可以慢慢告诉我。',deer:'我在这里。你现在是什么感觉？慢慢说就好，我会认真听。',squirrel:'我在呢！先把手边的事放一放，你现在是什么感觉？说给我听吧。',frog:'我在这儿呢。你现在心里怎么样？不急，我们慢慢说。',cat:'我在呢。你现在是什么感觉？想说多少都可以，我会陪着你。'};
- const renderCall=(last='')=>{last=indoorSanitizeAnimalText(friend,last||callOpeningLines[friend.species]||callOpeningLines.rabbit);document.getElementById('modal').innerHTML=`<div class="muted">打电话</div><div class="call-screen">${visitorArt(friend,0)}<h2 style="margin:12px 0 5px">${indoorEscape(friend.name)}</h2><p class="muted">${indoorEscape(last)}</p><p class="muted"><span class="call-pulse"></span>正在和${indoorEscape(friend.name)}通话</p><div class="call-choices">${states.map((x,i)=>`<button type="button" data-call-choice="${i}">${x.label}</button>`).join('')}</div></div><div class="modal-actions"><button class="action" id="endLittleCall">结束通话</button></div>`;
-  document.querySelectorAll('[data-call-choice]').forEach(b=>b.onclick=()=>{const choice=states[Number(b.dataset.callChoice)];const travelVersion=indoorPickTravelVersion(friend,'call');const line=indoorSanitizeAnimalText(friend,(travelVersion&&travelVersion.call&&travelVersion.call[choice.key])||speciesReplies[choice.key]||'我在听呢。你可以慢慢说，我会陪着你。');const version=travelVersion?travelVersion.tripDay:indoorLanguageVersion(friend);
+ const renderCall=(last='')=>{last=indoorSanitizeAnimalText(friend,last||`${callOpeningLines[friend.species]||callOpeningLines.rabbit} ${indoorPickLine(friend,'friend','call')}`);document.getElementById('modal').innerHTML=`<div class="muted">打电话</div><div class="call-screen">${visitorArt(friend,0)}<h2 style="margin:12px 0 5px">${indoorEscape(friend.name)}</h2><p class="muted">${indoorEscape(last)}</p><p class="muted"><span class="call-pulse"></span>正在和${indoorEscape(friend.name)}通话</p><div class="call-choices">${states.map((x,i)=>`<button type="button" data-call-choice="${i}">${x.label}</button>`).join('')}</div></div><div class="modal-actions"><button class="action" id="endLittleCall">结束通话</button></div>`;
+  document.querySelectorAll('[data-call-choice]').forEach(b=>b.onclick=()=>{const choice=states[Number(b.dataset.callChoice)];const travelVersion=indoorPickTravelVersion(friend,'call');const baseLine=(travelVersion&&travelVersion.call&&travelVersion.call[choice.key])||speciesReplies[choice.key]||'我在听呢。你可以慢慢说，我会陪着你。';const personalLine=indoorPickLine(friend,choice.key==='story'?'story':choice.key==='humor'?'humor':choice.key==='afraid'||choice.key==='sad'||choice.key==='lonely'?'comfort':'friend','call');const line=indoorSanitizeAnimalText(friend,`${baseLine} ${personalLine}`);const version=travelVersion?travelVersion.tripDay:indoorLanguageVersion(friend);
   record('call',`打电话时，你对${friend.name}说「${choice.label}」，${friend.name}回应：${line}`,{friendName:friend.name,callOutcome:'interaction',feeling:choice.label,templateKey:choice.templateKey,languageVersion:version,languageVersionId:travelVersion?.id||null,tripId:travelVersion?.tripId||null});renderCall(line);});
   document.getElementById('endLittleCall').onclick=()=>{if(!callRecorded){record('call',`你和${friend.name}结束了一次电话陪伴。`,{friendName:friend.name,callOutcome:'completed'});callRecorded=true;}delete indoorCallSessionVersions[friend.name];openIndoorChat(friend.name)};
  };
@@ -1849,13 +1855,13 @@ function indoorAvailability(friend){
   const available=Math.random()>=.34;
   const activities=indoorBusyActivities[friend.species]||indoorBusyActivities.rabbit;
   const seed=String(`${friend.name}|${friend.species}|busy`).split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
-  state={available,activity:available?'free':activities[Math.abs(seed)%activities.length].key,until:now+5*60*1000,source:'ambient'};
+  state={available,activity:available?'free':activities[indoorCharacterOrdinal(friend)%activities.length].key,until:now+5*60*1000,source:'ambient'};
   data.indoorAvailability[friend.name]=state;
   save();
  }else if(!state.available&&!state.activity){
   const activities=indoorBusyActivities[friend.species]||indoorBusyActivities.rabbit;
   const seed=String(`${friend.name}|${friend.species}|busy`).split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
-  state.activity=activities[Math.abs(seed)%activities.length].key;
+  state.activity=activities[indoorCharacterOrdinal(friend)%activities.length].key;
   data.indoorAvailability[friend.name]=state;
   save();
  }

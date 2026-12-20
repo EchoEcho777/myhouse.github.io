@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "1.1",
   "updatedAt": "2026-12-20",
   "gifts": [
     {
@@ -5914,7 +5914,7 @@
     }
   ],
   "characterDialoguePolicy": {
-    "version": "1.0",
+    "version": "1.1",
     "scope": "permanent_project_rule",
     "rules": [
       "每句台词属于具体动物，必须符合该角色既定性格、经历与说话习惯。",
@@ -5922,7 +5922,10 @@
       "聊天与电话台词独立维护，不能互相套用；忙碌状态只影响可用性，不得拼接或覆盖角色台词。",
       "旅行更新只新增旅行故事、经历与礼物内容，不得改变既有角色台词或性格设定。",
       "新增或修改台词须逐句检查角色一致性、上下文衔接、中文语感与标点；口语文案避免使用分号。",
-      "固定表达不等于机械重复：可为不同情境预设多条定稿，但每条都须明确绑定情境和角色。"
+      "固定表达不等于机械重复：可为不同情境预设多条定稿，但每条都须明确绑定情境和角色。",
+      "不同动物不得共用完全相同的聊天或电话成句；同物种角色也必须拥有可区分的固定表达。",
+      "角色台词只能从项目中预先写定并审核的固定文案中选择；同物种角色按稳定身份顺序分配不同候选句，不得随机或临场生成。",
+      "室内页面不显示“最近的消息”汇总模块；聊天记录仍保留在对应动物的聊天窗口及日历记录中。"
     ],
     "travelUpdatesMayModifyDialogue": false,
     "randomDialogueSelectionAllowed": false,
@@ -5930,7 +5933,7 @@
     "chatAndCallDialogueMustBeSeparate": true
   },
   "designPrinciples": {
-    "characterDialogue": "每只动物的聊天与电话文案均为固定定稿；不同交互可有不同固定表达，但不得随机抽取或临场生成。",
+    "characterDialogue": "每只动物拥有身份专属的固定聊天与电话表达；不同动物不得复用完全相同的成句，同物种角色也必须区分。",
     "globalActivityState": {
       "description": "每只动物在同一有效时段只有一份全局当前状态。聊天、电话、花园邀请及其他互动必须读取同一状态。",
       "singleSourceOfTruth": "data.indoorAvailability[animal.name]",
@@ -5944,6 +5947,10 @@
       ],
       "stateDurationMs": 300000,
       "gardenVisitorOverride": "active garden visitor is available for chat and phone until visitor expiry"
+    },
+    "recentMessagesModule": {
+      "enabled": false,
+      "description": "移除室内页面的最近消息汇总模块；不删除聊天记录，记录仍保存在单只动物聊天窗口与日历中。"
     }
   }
 }
