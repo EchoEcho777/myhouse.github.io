@@ -1282,12 +1282,7 @@ function indoorAvailability(friend){
  return state;
 }
 function indoorAvailabilityReply(friend,channel='chat',availability=indoorAvailability(friend),templateKey=''){
- const languageVersion=indoorPickTravelVersion(friend,'status');
- if(languageVersion){
-  if(availability.available){const freeLine=channel==='call'?(languageVersion.chat?.availableCall||languageVersion.chat?.available):languageVersion.chat?.available;if(freeLine)return freeLine;}
-  const paired=languageVersion.activities?.[availability.activity];
-  if(paired&&paired[channel==='call'?'call':'chat'])return paired[channel==='call'?'call':'chat'];
- }
+ // 在线状态只决定是否方便，不允许旅行版本覆盖固定的聊天/电话台词。
  const freeLines={
   fox:{chat:'我刚把手边的事放下啦，现在可以陪你聊几句。',call:'我把手边的事收好了，现在有空接你的电话，可以好好聊一会儿。'},rabbit:{chat:'我这会儿正好有空，可以慢慢聊。',call:'我现在有空接你的电话呀。'},bird:{chat:'我已经把信送到了，刚好停在枝头，可以陪你聊几句。',call:'信已经安全送到啦，我也落在枝头歇好了，现在有空接你的电话。'},hedgehog:{chat:'我把工具收好了，现在可以安心聊一会儿。',call:'木工小屋收拾妥当了，我现在有空接你的电话。'},turtle:{chat:'我刚忙完，可以慢慢和你聊。',call:'我现在有空，接你的电话也不赶时间。'},otter:{chat:'我刚从水边歇下来，现在有空！',call:'我已经歇好了，现在有空接你的电话。'},sheep:{chat:'我把毛线收好了，现在可以听你说话。',call:'手边的东西都收好了，我现在有空接你的电话。'},raccoon:{chat:'旅行册先合上啦，我现在可以聊。',call:'我把旅行册放到一边了，现在能专心接你的电话。'},deer:{chat:'我已经把事情安顿好，现在可以陪你聊。',call:'我这会儿安顿好了，可以接电话。'},squirrel:{chat:'清单上的事先告一段落啦，现在可以聊。',call:'我把手边的东西放好了，现在有空接电话。'},frog:{chat:'池塘边的事忙完啦，我现在有空。',call:'我已经歇下来，可以接你的电话啦。'},duck:{chat:'我刚歇下脚，现在可以说说话。',call:'我现在有空接你的电话。'},cat:{chat:'我已经找好舒服的位置了，现在可以聊。',call:'窗台这边安顿好了，我现在可以接电话。'},
 
@@ -1393,6 +1388,13 @@ function indoorPickTravelVersion(friend,sessionKey='interaction'){
 function indoorLanguageVersion(friend){return Math.max(0,Number((data.indoorLanguageVersions||{})[friend.name])||0);}
 // 恢复本地存档中为旅行新动物生成的三套个人语言版本。
 if(Array.isArray(data.indoorGeneratedLanguageVersions)){const savedVersions=new Map(indoorTravelLanguageVersions.filter(v=>v&&v.id).map(v=>[v.id,v]));for(const v of data.indoorGeneratedLanguageVersions)if(v&&v.id)savedVersions.set(v.id,v);indoorTravelLanguageVersions=[...savedVersions.values()];}
+// Echo's House 角色文案规范（长期约束）：
+// 1. 每句台词属于具体动物，必须符合该角色既定性格、经历与说话习惯。
+// 2. 每个动物、频道（聊天/电话）和交互类型使用明确固定的定稿台词，不随机、不哈希抽取、不临场生成或改写。
+// 3. 聊天与电话台词独立维护，不能互相套用；忙碌状态只影响可用性，不得拼接或覆盖角色台词。
+// 4. 旅行更新只新增旅行故事、经历与礼物内容，不得改变既有角色台词或性格设定。
+// 5. 新增/修改台词须逐句检查角色一致性、上下文衔接、中文语感与标点；口语文案避免使用分号。
+// 6. 固定表达不等于机械重复：可以为不同情境预设多条定稿，但每条都须明确绑定情境和角色。
 function indoorPickLine(friend,kind,channel='chat',templateKey='default',templateSlot=0){
  const profile=indoorVoiceProfiles[friend.species]||indoorVoiceProfiles.rabbit;
  const version=indoorLanguageVersion(friend);
@@ -1427,17 +1429,14 @@ function indoorPickLine(friend,kind,channel='chat',templateKey='default',templat
  let pool=[...(uniqueLines[kind]||uniqueLines.friend)];
  // 旅行见闻只保存在个人记忆和礼物故事中，不自动拼接进聊天或电话回复。
  pool.push(({fox:'我刚认真计划了今天，计划里最重要的一项是记得吃点好吃的。',rabbit:'我准备了一份胡萝卜清单，写完才发现清单上只有“胡萝卜”三个字。非常高效。',bird:'今日飞行报告：起飞成功，降落成功，途中忘记自己原本要去哪儿。',hedgehog:'我把茶点藏得太仔细，最后连自己都找不到。现在我决定给茶点画张地图。',turtle:'我的计划写得很满，第一项是：给计划留一点空白。',otter:'我刚刚想帅气地跳进水里，结果先把自己的尾巴打湿了。请替我保密。',sheep:'我找了半天的毛线团，最后发现它被我自己压在围巾下面了。',raccoon:'我列了个“不要忘记的事”清单，结果把清单忘在了桌上。只好再列一张。'})[friend.species]||'我刚想好好做一件事，结果先忘了自己要做什么。');
- // 按朋友、频道、旅行版本和按钮模板稳定选句：同一按钮在同一版本中始终对应同一句回复，不再随机跳文案。
- const templateHash=String(`${friend.name}|${friend.species}|${channel}|${kind}|${templateKey}|${version}`).split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
- const baseIndex=Math.abs(templateHash+nameHash+version*11)%pool.length;
- const slot=Math.max(0,Number(templateSlot)||0);
- const pick=pool[(baseIndex+slot)%pool.length];
+ // 角色台词采用固定映射：不按名字、旅行版本、时间或哈希抽取，不因旅行更新改变。
+ // 同一动物在同一频道、同一交互类型下始终使用该类别的首条定稿台词。
+ const pick=pool[0];
  return indoorSanitizeAnimalText(friend,pick);
 }
 function indoorStableChoice(friend,key,lines){
- const source=`${friend.name}|${friend.species}|${key}|${indoorLanguageVersion(friend)}`;
- const hash=source.split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
- return lines[Math.abs(hash)%lines.length];
+ // 不再使用哈希抽取。每个角色与交互类别对应明确、稳定的定稿文案。
+ return Array.isArray(lines)&&lines.length?lines[0]:'';
 }
 // 所有动物的动态回复统一做语义化标点检查。只修正明显不顺的连接，不机械替换所有分号；引出小故事等内容的冒号保留。
 function indoorRewriteBusyCallText(text){
@@ -1455,6 +1454,8 @@ function indoorSanitizeAnimalText(friend,text){
  if(typeof text!=='string')return text;
  if(/(?:再打给你|再好好打给你|我再打电话|再打电话)/.test(text))text=indoorRewriteBusyCallText(text);
  return text
+  // 小动物口语不使用分号。分句统一改为自然的句号，避免书面化和生硬停顿。
+  .replace(/[；;]/g,'。')
   // “不方便通话；等忙完再联系”属于口语里的前后两句，用句号更自然。
   .replace(/(不方便(?:好好)?通话)[；;]\s*(?=(?:等|忙完|晚些|晚点))/g,'$1。')
   .replace(/([^。！？；;]{0,32}(?:不方便|抽不开身|没法好好通话|暂时不能通话)[^。！？；;]{0,24})[；;]\s*(?=(?:等|忙完|等到|等我|晚些|晚点))/g,'$1。')

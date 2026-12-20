@@ -5912,5 +5912,21 @@
         ]
       }
     }
-  ]
+  ],
+  "characterDialoguePolicy": {
+    "version": "1.0",
+    "scope": "permanent_project_rule",
+    "rules": [
+      "每句台词属于具体动物，必须符合该角色既定性格、经历与说话习惯。",
+      "每个动物、频道（聊天/电话）和交互类型使用明确固定的定稿台词，不随机、不哈希抽取、不临场生成或改写。",
+      "聊天与电话台词独立维护，不能互相套用；忙碌状态只影响可用性，不得拼接或覆盖角色台词。",
+      "旅行更新只新增旅行故事、经历与礼物内容，不得改变既有角色台词或性格设定。",
+      "新增或修改台词须逐句检查角色一致性、上下文衔接、中文语感与标点；口语文案避免使用分号。",
+      "固定表达不等于机械重复：可为不同情境预设多条定稿，但每条都须明确绑定情境和角色。"
+    ],
+    "travelUpdatesMayModifyDialogue": false,
+    "randomDialogueSelectionAllowed": false,
+    "runtimeGeneratedDialogueAllowed": false,
+    "chatAndCallDialogueMustBeSeparate": true
+  }
 }
