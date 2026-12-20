@@ -1282,11 +1282,14 @@ function indoorAvailability(friend){
  }
  if(!state||!Number.isFinite(Number(state.until))||Number(state.until)<=now){
   const available=Math.random()>=.34;const activities=indoorBusyActivities[friend.species]||indoorBusyActivities.rabbit;
-  state={available,activity:available?'free':activities[Math.floor(Math.random()*activities.length)].key,until:now+30000};
+  // 每只动物固定使用自己的忙碌情境，只有“有空/忙碌”状态变化，不在同一按钮下随机换台词。
+  const activitySeed=String(`${friend.name}|${friend.species}|busy`).split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
+  state={available,activity:available?'free':activities[Math.abs(activitySeed)%activities.length].key,until:now+30000};
   data.indoorAvailability[friend.name]=state;save();
  }else if(!state.available&&!state.activity){
   const activities=indoorBusyActivities[friend.species]||indoorBusyActivities.rabbit;
-  state.activity=activities[0].key;data.indoorAvailability[friend.name]=state;save();
+  const activitySeed=String(`${friend.name}|${friend.species}|busy`).split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
+  state.activity=activities[Math.abs(activitySeed)%activities.length].key;data.indoorAvailability[friend.name]=state;save();
  }
  return state;
 }
@@ -1373,7 +1376,7 @@ function ensureAnimalLanguageVersions(friend){
   const activityLines={};
   for(const act of activitySets){
    const action=act.key==='delivery'?'把信或物件安全送到':act.key==='nest'?'把巢边的细枝整理稳当':act.key==='garden'?'照看好花苗':act.key==='shore'?'收拾好岸边的绳网':act.key==='swim'?'陪小伙伴练习游水':act.key==='wool'?'把棉线和织物收好':act.key==='tea'?'把茶点准备妥当':act.key==='workshop'?'把手边的工具和木屑收拾好':act.key==='parcel'?'把朋友的小包裹送到':act.key==='journal'?'把旅行册整理好':act.key==='market'?'帮朋友看好摊位':act.key==='pond'?'把溪边的小石头安顿好':act.key==='errand'?'替邻居把东西送到':act.key==='bakery'?'把面包摆放妥当':'把手边的小事做完';
-   activityLines[act.key]={chat:`我正在${action}，忙完这一小会儿就来找你。`,call:`我手边还有一点事没做完，现在不方便好好通话，等${action}，我再打给你。`};
+   activityLines[act.key]={chat:`我正在${action}，忙完这一小会儿就来找你。`,call:`我还在${action}，现在不方便好好通话，忙完我再打给你。`};
   }
   const memory=`${friend.name}的个人记忆：${trip.memory} ${friend.mood||''}`.trim();
   const id=`generated_${String(friend.id||friend.name).replace(/[^\w一-鿿-]/g,'_')}_${trip.id}`;
@@ -1536,7 +1539,7 @@ const indoorCallReplies={
 };
 function openLittleCall(friend){
  const reply=indoorReply(friend,'call');
- if(!reply.available){record('call',`你邀请${friend.name}打电话，它回复说现在有事，约好稍后再聊。`,{friendName:friend.name,callOutcome:'busy'});document.getElementById('modal').innerHTML=`<div class="muted">打电话 · 邀请</div><div class="call-screen">${visitorArt(friend,0)}<h2 style="margin:12px 0 5px">${indoorEscape(friend.name)}</h2><p class="letter">${indoorEscape(reply.text)}</p><p class="note">它现在有一点事情要忙，等方便时再聊就好。</p></div><div class="modal-actions"><button class="action" id="callReplyBack">回到消息</button></div>`;document.getElementById('callReplyBack').onclick=()=>openIndoorChat(friend.name);return;}
+ if(!reply.available){record('call',`你邀请${friend.name}打电话，它回复说现在有事，约好稍后再聊。`,{friendName:friend.name,callOutcome:'busy'});document.getElementById('modal').innerHTML=`<div class="muted">打电话 · 邀请</div><div class="call-screen">${visitorArt(friend,0)}<h2 style="margin:12px 0 5px">${indoorEscape(friend.name)}</h2><p class="letter">${indoorEscape(reply.text)}</p></div><div class="modal-actions"><button class="action" id="callReplyBack">回到消息</button></div>`;document.getElementById('callReplyBack').onclick=()=>openIndoorChat(friend.name);return;}
  record('call',`你和${friend.name}开始打电话。`,{friendName:friend.name,callOutcome:'started'});
  let callRecorded=false;const states=[{key:'afraid',label:'我现在有点害怕',templateKey:'call_afraid'},{key:'lonely',label:'我有些孤单',templateKey:'call_lonely'},{key:'sad',label:'我好难过',templateKey:'call_sad'},{key:'story',label:'给我讲个温柔的小故事',templateKey:'call_story'},{key:'humor',label:'说点有趣的吧',templateKey:'call_humor'},{key:'quiet',label:'我不想说话，只想有谁陪着',templateKey:'call_quiet_company'}];
  const speciesReplies=indoorCallReplies[friend.species]||indoorCallReplies.rabbit;
