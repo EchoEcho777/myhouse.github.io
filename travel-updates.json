@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "7",
   "updatedAt": "2026-12-20",
   "gifts": [
     {
@@ -5928,5 +5928,22 @@
     "randomDialogueSelectionAllowed": false,
     "runtimeGeneratedDialogueAllowed": false,
     "chatAndCallDialogueMustBeSeparate": true
+  },
+  "designPrinciples": {
+    "characterDialogue": "每只动物的聊天与电话文案均为固定定稿；不同交互可有不同固定表达，但不得随机抽取或临场生成。",
+    "globalActivityState": {
+      "description": "每只动物在同一有效时段只有一份全局当前状态。聊天、电话、花园邀请及其他互动必须读取同一状态。",
+      "singleSourceOfTruth": "data.indoorAvailability[animal.name]",
+      "consistencyRules": [
+        "状态有效期内不得因点击不同按钮而重新随机生成忙闲状态。",
+        "忙碌状态必须使用同一个 activity key；聊天和电话的忙碌回复必须描述同一件具体事情。",
+        "处于忙碌状态的小动物不能接受花园邀请；邀请时应沿用当前活动的固定拒绝文案。",
+        "成功进入花园后，小动物切换为有空陪伴状态；在花园停留期间，电话必须能够接通。",
+        "小动物离开花园且原状态结束后，才可生成下一段状态。",
+        "旅行更新只能增加旅行故事、经历和礼物，不得覆盖角色台词或全局状态规则。"
+      ],
+      "stateDurationMs": 300000,
+      "gardenVisitorOverride": "active garden visitor is available for chat and phone until visitor expiry"
+    }
   }
 }

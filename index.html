@@ -1828,5 +1828,71 @@ document.addEventListener('click',function(event){
  const buildButton=event.target&&event.target.closest?event.target.closest('[data-build-garden]'):null;
  if(buildButton){event.preventDefault();event.stopPropagation();try{buildGardenNow(buildButton)}catch(err){console.error('Echo’s Garden：建造按钮触发失败',err);alert('花园暂时没有铺开，请刷新页面后再试。')}return;}
 },true);
+
+/* === 全局小动物状态协调层（v7）===
+   所有互动共用同一份状态：花园邀请、聊天、电话不得分别生成忙闲结果。
+   当前状态在有效期内固定；忙碌活动的具体内容由同一 activity key 决定。
+*/
+function indoorAvailability(friend){
+ data.indoorAvailability??={};
+ const now=Date.now();
+ let state=data.indoorAvailability[friend.name];
+ const visitor=(data.activeVisitors||[]).find(v=>v.name===friend.name&&ensureVisitorDeadline(v,now)>now);
+ // 已经来到花园的小动物正在陪伴玩家：此时必定可聊天、可接电话。
+ if(visitor){
+  state={available:true,activity:'free',until:Math.max(Number(visitor.expiresAt)||now+30000,now+1000),source:'garden_visit'};
+  data.indoorAvailability[friend.name]=state;
+  return state;
+ }
+ // 只有当前状态过期或不存在时，才生成下一段状态；交互按钮本身不改变状态。
+ if(!state||!Number.isFinite(Number(state.until))||Number(state.until)<=now){
+  const available=Math.random()>=.34;
+  const activities=indoorBusyActivities[friend.species]||indoorBusyActivities.rabbit;
+  const seed=String(`${friend.name}|${friend.species}|busy`).split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
+  state={available,activity:available?'free':activities[Math.abs(seed)%activities.length].key,until:now+5*60*1000,source:'ambient'};
+  data.indoorAvailability[friend.name]=state;
+  save();
+ }else if(!state.available&&!state.activity){
+  const activities=indoorBusyActivities[friend.species]||indoorBusyActivities.rabbit;
+  const seed=String(`${friend.name}|${friend.species}|busy`).split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
+  state.activity=activities[Math.abs(seed)%activities.length].key;
+  data.indoorAvailability[friend.name]=state;
+  save();
+ }
+ return state;
+}
+function indoorReply(friend,kind='message'){
+ const state=indoorAvailability(friend);
+ const channel=kind==='call'?'call':'chat';
+ return {available:state.available,text:indoorAvailabilityReply(friend,channel,state)};
+}
+function resolveIndoorGardenInvite(friend){
+ const modal=document.getElementById('modal');
+ const finish=(title,message,arrived=false)=>{
+  modal.innerHTML=`<div class="muted">花园邀请</div><h2>${indoorEscape(title)}</h2><div class="big-art">${visitorArt(friend,0)}</div><p class="letter">${indoorEscape(message)}</p><div class="modal-actions"><button class="action" id="indoorGardenInviteDone">${arrived?'欢迎它':'回到消息'}</button></div>`;
+  showModal();document.getElementById('indoorGardenInviteDone').onclick=()=>{closeModal();if(arrived)renderAll();openIndoorChat(friend.name)};
+ };
+ const existing=(data.activeVisitors||[]).find(v=>v.name===friend.name&&ensureVisitorDeadline(v)>Date.now());
+ if(existing){finish(`${friend.name}已经在花园里了`,`${friend.name}正在花园里做客，不用再邀请一次。`);return;}
+ if((data.travelingVisitorNames||[]).includes(friend.name)){finish(`${friend.name}暂时来不了`,`${friend.name}还在旅行途中，没法赶来花园。它说等回来后再找机会来逛逛。`);return;}
+ if(!gardenFreeVisitorPositions().length){finish('花园暂时没有空位了','花园里已经坐满了，等有空位时再邀请它来逛逛吧。');return;}
+ const state=indoorAvailability(friend);
+ // 忙碌时，花园邀请与聊天、电话读取同一 activity；不得出现“忙着编织却突然来花园”。
+ if(!state.available){
+  const line=indoorAvailabilityReply(friend,'chat',state);
+  record('visit',`${friend.name}暂时无法来花园：${line}`,{friendName:friend.name,visitOutcome:'busy',activity:state.activity});
+  save();finish(`${friend.name}现在走不开`,line);return;
+ }
+ const accepts=Math.random()<.82;
+ if(!accepts){const story=visitorCopy(friend,'decline');record('visit',`${friend.name}婉拒了花园邀请：${story}`,{friendName:friend.name,visitOutcome:'declined_available'});save();finish(`${friend.name}这次没能来`,story);return;}
+ const arrivedAt=Date.now(),position=gardenFreeVisitorPositions()[0];
+ const visitor={...friend,id:'visitor_'+arrivedAt+'_'+Math.random().toString(36).slice(2,7),arrivedAt,expiresAt:arrivedAt+randomVisitorStayDuration(),sceneLine:visitorCopy(friend,'scene'),scenePosition:position};
+ data.activeVisitors??=[];data.activeVisitors.push(visitor);
+ // 入园即切换为“有空陪伴”状态，电话必须能够接通；离园后再生成下一段状态。
+ data.indoorAvailability??={};data.indoorAvailability[friend.name]={available:true,activity:'free',until:visitor.expiresAt,source:'garden_visit'};
+ const story=visitorCopy(friend,'accept');record('visit',story);save();setTimeout(()=>expireGardenVisitors(),Math.max(0,visitor.expiresAt-Date.now()));
+ finish(`${friend.name}答应来花园了`,story,true);
+}
+
 </script>
 </body></html>
