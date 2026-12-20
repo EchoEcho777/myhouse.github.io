@@ -976,8 +976,24 @@ async function travelTrip(){
   save();
  }else{tripPack=sourcePack;}
  const merged=mergeTravelPack(tripPack);
- // 将本趟 60 条新行动设为优先行动组；完成当前显示的行动后，界面会自动刷新下一组。
- if(tripPack&&tripPack.tasks){data.activeTravelTasks={};data.activeTravelTaskDone={};for(const k of ['bed','sit','stand','room','out','sleep']){const incoming=Array.isArray(tripPack.tasks[k])?tripPack.tasks[k]:[];const unique=[];const seen=new Set();for(const t of incoming){if(!Array.isArray(t)||t.length<2)continue;const title=String(t[0]);if(seen.has(title))continue;seen.add(title);unique.push([title,String(t[1])]);}data.activeTravelTasks[k]=unique.slice(0,10);data.activeTravelTaskDone[k]=[];}}
+ // 旅行团每次带回每模块 10 条新行动：与上一趟尚未完成的行动合并，不覆盖旧池。
+ // 已完成的旧行动从待办池中移除；新行动加入后统一随机抽取 3 条展示，避免必须先做完新一批才能看到旧任务。
+ if(tripPack&&tripPack.tasks){
+  data.activeTravelTasks??={};data.activeTravelTaskDone??={};
+  for(const k of ['bed','sit','stand','room','out','sleep']){
+   const previous=Array.isArray(data.activeTravelTasks[k])?data.activeTravelTasks[k]:[];
+   const previousDone=Array.isArray(data.activeTravelTaskDone[k])?data.activeTravelTaskDone[k]:[];
+   const incoming=Array.isArray(tripPack.tasks[k])?tripPack.tasks[k]:[];
+   const merged=[];const seen=new Set();
+   // 只保留旧池中尚未完成的任务。
+   for(const t of previous){if(!Array.isArray(t)||t.length<2)continue;const title=String(t[0]);if(previousDone.includes(title)||seen.has(title))continue;seen.add(title);merged.push([title,String(t[1])]);}
+   // 在旧任务剩余项的基础上加入本次新带回的任务，不重置旧任务进度。
+   for(const t of incoming){if(!Array.isArray(t)||t.length<2)continue;const title=String(t[0]);if(seen.has(title))continue;seen.add(title);merged.push([title,String(t[1])]);}
+   data.activeTravelTasks[k]=merged;
+   // 旧任务完成状态已通过筛除处理，合并后的池只需追踪之后新完成的任务。
+   data.activeTravelTaskDone[k]=[];
+  }
+ }
  // 每次旅行团归来，为本次同行的小动物增加一版个人语言素材；版本保存在游戏存档中。
  data.indoorLanguageVersions??={};
  visitorFriends.forEach(a=>{const n=a&&a.name;if(!n)return;data.indoorLanguageVersions[n]=(Number(data.indoorLanguageVersions[n])||0)+1;});
