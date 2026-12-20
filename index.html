@@ -1451,6 +1451,18 @@ function indoorStableChoice(friend,key,lines){
  const hash=source.split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
  return lines[Math.abs(hash)%lines.length];
 }
+// 金盏花小鸭的聊天与忙碌回复统一规范标点，并清理重复的系统解释。
+const indoorAvailabilityReplyRaw=indoorAvailabilityReply;
+indoorAvailabilityReply=function(friend,channel='chat',availability=indoorAvailability(friend),templateKey=''){
+ let line=indoorAvailabilityReplyRaw(friend,channel,availability,templateKey);
+ if(friend&&friend.species==='duck'&&typeof line==='string'){
+  line=line.replace(/[；;]/g,'，')
+    .replace(/它现在有一点事情要忙，等方便时再聊就好[。！]?/g,'')
+    .replace(/([，、。！？])\1+/g,'$1')
+    .replace(/^[，、。！？\s]+|[，、\s]+$/g,'').trim();
+ }
+ return line;
+};
 function indoorReply(friend,kind='message'){
  const availability=indoorAvailability(friend);const channel=kind==='call'?'call':'chat';
  return {available:availability.available,text:indoorAvailabilityReply(friend,channel,availability)};
