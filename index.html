@@ -1527,7 +1527,7 @@ function openLittleCall(friend){
  const reply=indoorReply(friend,'call');
  if(!reply.available){record('call',`你邀请${friend.name}打电话，它回复说现在有事，约好稍后再聊。`,{friendName:friend.name,callOutcome:'busy'});document.getElementById('modal').innerHTML=`<div class="muted">打电话 · 邀请</div><div class="call-screen">${visitorArt(friend,0)}<h2 style="margin:12px 0 5px">${indoorEscape(friend.name)}</h2><p class="letter">${indoorEscape(reply.text)}</p></div><div class="modal-actions"><button class="action" id="callReplyBack">回到消息</button></div>`;document.getElementById('callReplyBack').onclick=()=>openIndoorChat(friend.name);return;}
  record('call',`你和${friend.name}开始打电话。`,{friendName:friend.name,callOutcome:'started'});
- let callRecorded=false;const states=[{key:'afraid',label:'我现在有点害怕',templateKey:'call_afraid'},{key:'lonely',label:'我有些孤单',templateKey:'call_lonely'},{key:'sad',label:'我好难过',templateKey:'call_sad'},{key:'story',label:'给我讲个温柔的小故事',templateKey:'call_story'},{key:'humor',label:'说点有趣的吧',templateKey:'call_humor'},{key:'quiet',label:'我不想说话，只想有谁陪着',templateKey:'call_quiet_company'}];
+ let callRecorded=false;const states=[{key:'afraid',label:'我现在有点害怕',templateKey:'call_afraid'},{key:'lonely',label:'我有些孤单',templateKey:'call_lonely'},{key:'sad',label:'我好难过',templateKey:'call_sad'},{key:'story',label:'给我讲个温柔的小故事',templateKey:'call_story'},{key:'quiet',label:'我不想说话，只想有谁陪着',templateKey:'call_quiet_company'}];
  const animalReplies=indoorCallReplies[friend.name]||indoorCallReplies['棕色兔子'];
  // 电话接通时只说简短招呼，不提前重复后续情绪选项的安慰内容；具体回应由用户选择后单独显示。
  const callOpeningLines=Object.fromEntries(Object.entries(indoorAnimalDialogue).map(([name,dialogue])=>[name,dialogue.opening||dialogue.freeCall]));
