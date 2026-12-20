@@ -49,7 +49,7 @@
 .chat-modal #littleCallBtn:active{background:#cbdcc2!important;}
 </style></head>
 <body><main class="app garden-page-active"><nav class="tabs"><button class="active" data-view="garden">花园</button><button data-view="indoors">室内</button><button data-view="tasks">行动</button><button data-view="collection">收藏</button><button data-view="calendar">记录</button></nav>
-<div class="scene-wrap"><div class="scene-caption"><span id="timeMood">今日的花园</span><span>慢慢来就好</span></div><div class="scene" id="scene"><div class="garden-building" role="status" aria-live="polite"><span class="building-flower" aria-hidden="true">✿</span><strong>给自己留一小片温柔的地方</strong><span>这里不必立刻变得完美。先从一片草地、一缕阳光开始，慢慢把喜欢的东西放进来。</span><button class="action" type="button" data-build-garden onclick="buildGardenNow(this)">建造花园</button></div></div></div><div class="time-control"><label for="gardenTimeSelect">花园时光</label><select id="gardenTimeSelect" aria-label="选择花园时段"><option value="auto">跟随当地时间</option><option value="dawn">清晨</option><option value="morning">上午</option><option value="noon">正午</option><option value="afternoon">午后</option><option value="dusk">傍晚</option><option value="night">夜晚</option><option value="deepnight">深夜</option></select><span class="time-hint" id="timeHint">天空会随着你设备的当地时间变化。</span></div><div class="paper-card travel-card"><h2 class="section-title">小动物们旅行团</h2><button class="action" id="travelBtn" type="button" onclick="travelTrip().catch(handleTravelTripError)">小动物旅行团出发</button><p class="note" id="travelStatus">远方的风捎来消息，朋友们也许正把旅途中的惊喜装进行囊。</p></div>
+<div class="scene-wrap"><div class="scene-caption"><span id="timeMood">今日的花园</span><span>慢慢来就好</span></div><div class="scene" id="scene"><div class="garden-building" role="status" aria-live="polite"><span class="building-flower" aria-hidden="true">✿</span><strong>给自己留一小片温柔的地方</strong><span>这里不必立刻变得完美。先从一片草地、一缕阳光开始，慢慢把喜欢的东西放进来。</span><button class="action" type="button" data-build-garden onclick="buildGardenNow(this)">建造花园</button></div></div></div><div class="paper-card travel-card"><h2 class="section-title">小动物们旅行团</h2><button class="action" id="travelBtn" type="button" onclick="travelTrip().catch(handleTravelTripError)">小动物旅行团出发</button><p class="note" id="travelStatus">远方的风捎来消息，朋友们也许正把旅途中的惊喜装进行囊。</p></div>
 <section class="view active" id="garden"><p class="time-hint" style="padding:0 4px">按住花园里的礼物，就能把它拖到喜欢的位置。</p><div class="paper-card"><h2 class="section-title">花园里的小伙伴</h2><p class="muted" id="visitorText">今天的花园很安静，也许有朋友会来坐坐。</p><div class="garden-items" id="visitors"></div><div class="modal-actions"><button id="decorateBtn">布置花园</button></div></div><div class="paper-card"><h2 class="section-title">我的收纳柜</h2><p class="muted">还留在你身边的礼物，会安静地收在这里。喜欢哪一件，再把它请到花园里，不必一次整理完。</p><div class="garden-items" id="pocket"></div></div></section>
 <section class="view" id="indoors">
  
@@ -612,7 +612,7 @@ default: {const h=Array.from(String(g.id||g.name)).reduce((a,c)=>a+c.charCodeAt(
 }
 return `<svg class="${big?'':'mini-art'}" viewBox="0 0 64 64" role="img" aria-label="${g.name}" xmlns="http://www.w3.org/2000/svg"><path d="M7 50 Q15 47 22 51 T39 51 T57 49" fill="none" stroke="#b8b39a" stroke-width="1" opacity=".7"/>${body}</svg>`;
 }
-function gardenPeriod(){const mode=data.gardenTimeMode||'auto';if(mode!=='auto')return mode;const h=new Date().getHours();if(h>=5&&h<7)return 'dawn';if(h>=7&&h<11)return 'morning';if(h>=11&&h<13)return 'noon';if(h>=13&&h<17)return 'afternoon';if(h>=17&&h<19)return 'dusk';if(h>=19&&h<22)return 'night';if(h>=22||h<5)return 'deepnight';return 'night'}
+function gardenPeriod(){const h=new Date().getHours();if(h>=5&&h<7)return 'dawn';if(h>=7&&h<11)return 'morning';if(h>=11&&h<13)return 'noon';if(h>=13&&h<17)return 'afternoon';if(h>=17&&h<19)return 'dusk';if(h>=19&&h<22)return 'night';if(h>=22||h<5)return 'deepnight';return 'night'}
 function periodLabel(period){return ({dawn:'清晨的花园',morning:'上午的花园',noon:'正午的花园',afternoon:'午后的花园',dusk:'傍晚的花园',night:'夜晚的花园',deepnight:'深夜的花园'})[period]||'今日的花园'}
 // 池塘及石岸的禁放区域：所有可拖动对象都必须留在陆地上。
 function isPondArea(x,y,pad=0){const rx=91+pad,ry=62+pad;return ((x-140)*(x-140))/(rx*rx)+((y-408)*(y-408))/(ry*ry)<=1;}
@@ -707,7 +707,7 @@ function renderScene(){
  }).join('');
  if(visitorMarkup)svg.insertAdjacentHTML('beforeend',visitorMarkup);
  save();
- const period=gardenPeriod();document.getElementById('timeMood').textContent=periodLabel(period);const select=document.getElementById('gardenTimeSelect');if(select&&select.value!==(data.gardenTimeMode||'auto'))select.value=data.gardenTimeMode||'auto';const hint=document.getElementById('timeHint');if(hint)hint.textContent=(data.gardenTimeMode||'auto')==='auto'?'天空会随着你设备的当地时间变化。':'现在由你为花园选定了时段，选择“跟随当地时间”即可恢复自动变化。'
+ const period=gardenPeriod();document.getElementById('timeMood').textContent=periodLabel(period)
 }
 
 // 先初始化动物朋友列表，避免旅行数据回调在初始化期间访问到尚未初始化的 const。
@@ -834,6 +834,13 @@ function handleTravelTripError(err){
 }
 async function travelTrip(){
  const btn=document.getElementById('travelBtn'),status=document.getElementById('travelStatus');if(!btn||!status)throw new Error('旅行按钮或状态提示未找到');if(btn.disabled)return;btn.disabled=true;btn.textContent='小动物旅行团在路上……';
+ let result=null,online=false;
+ try{const url=new URL('travel-updates.json',location.href);url.searchParams.set('v',Date.now());const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('feed unavailable');result=await res.json();online=true;}catch(e){result=null;}
+ const sourcePack=result||TRAVEL_PACK;
+ const batches=Array.isArray(sourcePack.tripBatches)?sourcePack.tripBatches:((sourcePack&&sourcePack.tasks)?[sourcePack]:[]);
+ const copyPool=(key)=>[...new Set(batches.flatMap(b=>Array.isArray(b[key])?b[key]:[]).filter(Boolean).map(String))];
+ // 旅行文案只做增量合并；每次展示均从累计文案池随机抽取，不按批次或顺序轮播。
+ mergeTravelPack({departureTexts:copyPool('departureTexts'),journeyTexts:copyPool('journeyTexts'),returnTexts:copyPool('returnTexts')});
  // 每次出发都随机挑选一部分当前不在花园做客的朋友旅行，其他朋友留在家中，旅途中仍可邀请。
  const alreadyVisiting=new Set(activeGardenVisitors().map(v=>v.name));
  const eligible=visitorFriends.filter(f=>!alreadyVisiting.has(f.name));
@@ -906,75 +913,75 @@ async function travelTrip(){
    '远处已经能看见熟悉的树梢。朋友们加快了一点脚步，想尽快把沿途的故事带回花园。'
   ]
  ];
- const journeyStages=journeyStageBanks.map((bank,index)=>chooseFreshReply('travel_stage_'+index,bank,8));
+ const journeyCopyPool=Array.isArray(data.travelCopyBank?.journey)?data.travelCopyBank.journey.filter(Boolean):[];const journeyStages=journeyCopyPool.length?Array.from({length:5},()=>chooseFreshReply('travel_journey_random',journeyCopyPool,journeyCopyPool.length)):journeyStageBanks.map((bank,index)=>chooseFreshReply('travel_stage_'+index,bank,8));
  status.textContent=(Array.isArray(data.travelCopyBank?.journey)&&data.travelCopyBank.journey.length?chooseFreshReply('travel_journey_status_new',data.travelCopyBank.journey,data.travelCopyBank.journey.length):null)||journeyStages[0];
  // 旅行总时长约 1 分钟：分段展示沿途阶段，再带回旅行更新。
  for(let i=1;i<journeyStages.length;i++){await new Promise(resolve=>setTimeout(resolve,60000/journeyStages.length));status.textContent=journeyStages[i];}
  await new Promise(resolve=>setTimeout(resolve,2000));
- let result=null,online=false;
- try{const url=new URL('travel-updates.json',location.href);url.searchParams.set('v',Date.now());const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('feed unavailable');result=await res.json();online=true;}catch(e){result=null;}
- const sourcePack=result||TRAVEL_PACK;
- // 每周内容包是一整个随机素材池，不再按固定批次顺序发放。
- // 同一周内礼物、动物、微行动尽量不重复，更换 updatedAt 后才开启新一周的素材池。
+ // 所有历史批次共同构成累计素材池；更新版本变化时不重置已领取记录。
  const shuffleItems=(items)=>[...items].sort(()=>Math.random()-0.5);
- const sampleItems=(items,count)=>shuffleItems(items).slice(0,count);
- const batches=Array.isArray(sourcePack.tripBatches)?sourcePack.tripBatches:((sourcePack&&sourcePack.tasks)?[sourcePack]:[]);
- let tripPack;
- if(batches.length){
-  const version=String((sourcePack.version||'current')+'_'+(sourcePack.updatedAt||''));
-  if(data.travelPoolVersion!==version){data.travelPoolVersion=version;data.travelUsedGiftIds=[];data.travelUsedAnimalIds=[];data.travelUsedTaskNames=[];}
-  data.travelUsedGiftIds??=[];data.travelUsedAnimalIds??=[];data.travelUsedTaskNames??=[];
-  const allGifts=batches.flatMap(b=>Array.isArray(b.gifts)?b.gifts:[]);
-  const allAnimals=batches.flatMap(b=>Array.isArray(b.animals)?b.animals:[]);
-  const giftMap=new Map(allGifts.filter(x=>x&&x.id).map(x=>[x.id,x]));
-  const animalMap=new Map(allAnimals.filter(x=>x&&x.id).map(x=>[x.id,x]));
-  const unusedGifts=[...giftMap.values()].filter(x=>!data.travelUsedGiftIds.includes(x.id));
-  const unusedAnimals=[...animalMap.values()].filter(x=>!data.travelUsedAnimalIds.includes(x.id));
-  const pickedGifts=sampleItems(unusedGifts,10);
-  let pickedAnimals=sampleItems(unusedAnimals,3);
-  const tripNo=(Number(data.travelTripCount)||0)+1;
-  const tripThemes=['雨后旧街','溪桥与风铃','傍晚集市','山间花径','海边邮局','旧书与纸艺','林间慢行','陶坊小镇','月光车站','野花坡地'];
-  const theme=tripThemes[(tripNo-1)%tripThemes.length];
-  data.travelTripTheme=theme;
-  // 每次旅行优先带回对应行动组的六个模块，各 10 条全新行动。
-  const taskPack={};
-  // 优先按旅行次数发放预先准备的全新行动组：每组六个模块各十条，共 60 条，标题只用于内部识别，不显示在行动名称里。
-  const actionRounds=Array.isArray(sourcePack.actionRounds)?sourcePack.actionRounds:[];
-  const chosenRound=actionRounds.length?actionRounds[(tripNo-1)%actionRounds.length]:null;
-  for(const k of ['bed','sit','stand','room','out','sleep']){
-   if(chosenRound&&chosenRound.tasks&&Array.isArray(chosenRound.tasks[k])&&chosenRound.tasks[k].length>=10){
-    taskPack[k]=chosenRound.tasks[k].slice(0,10).map(t=>[String(t[0]),String(t[1])]);
-   }else{
-    const candidates=[...batches.flatMap(b=>(b.tasks&&Array.isArray(b.tasks[k]))?b.tasks[k]:[]),...(TRAVEL_MICROTASKS[k]||[]),...(taskBank[k]||[])].filter(t=>Array.isArray(t)&&t.length>=2&&!/^第\d+次旅行/.test(String(t[0])));
-    const unique=[...new Map(candidates.map(t=>[String(t[0]),[String(t[0]),String(t[1])]])).values()];
-    const picked=sampleItems(unique,10);
-    while(picked.length<10){const base=unique[picked.length%Math.max(1,unique.length)]||['给自己一点小小的照顾','做一点点就可以'];picked.push([String(base[0]),String(base[1])]);}
-    taskPack[k]=picked.map(t=>[String(t[0]),String(t[1])]);
-   }
+ const sampleItems=(items,count)=>shuffleItems(items).slice(0,Math.max(0,count));
+ const version=String((sourcePack.version||'current')+'_'+(sourcePack.updatedAt||''));
+ data.travelPoolVersion=version;
+ data.travelUsedGiftIds=Array.isArray(data.travelUsedGiftIds)?data.travelUsedGiftIds:[];
+ data.travelUsedAnimalIds=Array.isArray(data.travelUsedAnimalIds)?data.travelUsedAnimalIds:[];
+ data.travelUsedTaskNames=Array.isArray(data.travelUsedTaskNames)?data.travelUsedTaskNames:[];
+ const allGifts=batches.flatMap(b=>Array.isArray(b.gifts)?b.gifts:[]);
+ const allAnimals=batches.flatMap(b=>Array.isArray(b.animals)?b.animals:[]);
+ const giftMap=new Map(allGifts.filter(x=>x&&x.id).map(x=>[x.id,x]));
+ const animalMap=new Map(allAnimals.filter(x=>x&&x.id).map(x=>[x.id,x]));
+ // 兼容旧存档：已拥有、已摆放或曾经处理过的礼物，都视为已经领取，不因版本更新重新发放。
+ const previouslyReceivedGiftIds=new Set([...(data.owned||[]),...(data.placed||[])].filter(x=>x&&x.id).map(x=>String(x.id)));
+ Object.entries(data.giftDisposition||{}).forEach(([id,info])=>{if(info&&Number(info.count)>0)previouslyReceivedGiftIds.add(String(id));});
+ for(const id of previouslyReceivedGiftIds)if(giftMap.has(id)&&!data.travelUsedGiftIds.includes(id))data.travelUsedGiftIds.push(id);
+ // 已经解锁/保存的旅行动物同样永久排除在新增奖励池之外。
+ const previouslyUnlockedAnimalIds=new Set([...(data.discoveredAnimals||[]),...(data.activeVisitors||[]),...(data.visitors||[])].filter(x=>x&&x.id).map(x=>String(x.id)));
+ for(const id of previouslyUnlockedAnimalIds)if(animalMap.has(id)&&!data.travelUsedAnimalIds.includes(id))data.travelUsedAnimalIds.push(id);
+ const unusedGifts=[...giftMap.values()].filter(x=>!data.travelUsedGiftIds.includes(x.id));
+ const unusedAnimals=[...animalMap.values()].filter(x=>!data.travelUsedAnimalIds.includes(x.id));
+ // 每次旅行只从尚未领取的新增内容中随机带回 1～2 件；池子耗尽时数量自然为 0。
+ const pickedGifts=sampleItems(unusedGifts,Math.min(unusedGifts.length,Math.random()<0.5?1:2));
+ const pickedAnimals=sampleItems(unusedAnimals,Math.min(unusedAnimals.length,Math.random()<0.5?1:2));
+ const tripNo=(Number(data.travelTripCount)||0)+1;
+ const tripThemes=['雨后旧街','溪桥与风铃','傍晚集市','山间花径','海边邮局','旧书与纸艺','林间慢行','陶坊小镇','月光车站','野花坡地'];
+ const theme=tripThemes[(tripNo-1)%tripThemes.length];
+ data.travelTripTheme=theme;
+ // 动作内容也只使用 Update 中尚未使用过的行动组，不再循环旧组或临时生成新动作。
+ const actionRounds=Array.isArray(sourcePack.actionRounds)?sourcePack.actionRounds:[];
+ data.travelUsedActionRoundIds=Array.isArray(data.travelUsedActionRoundIds)?data.travelUsedActionRoundIds:[];
+ if(!data.travelActionRoundMigrationDone){
+  const legacyUsedNames=new Set(data.travelUsedTaskNames.map(String));
+  for(const round of actionRounds){
+   const roundNames=Object.values(round.tasks||{}).flat().filter(Array.isArray).map(t=>String(t[0]));
+   if(round.id&&(roundNames.some(name=>legacyUsedNames.has(name))))data.travelUsedActionRoundIds.push(round.id);
   }
-  const copyPool=(key)=>[...new Set(batches.flatMap(b=>Array.isArray(b[key])?b[key]:[]).filter(Boolean).map(String))];
-  // 每次至少带回 3 位新动物，旧素材用完后继续生成有独立身份的新旅伴。
-  const animalPool=[...animalMap.values()];
-  const animalNames=['栗耳小松鼠','月白小鹿','苔石小青蛙','云边小山雀','银杏小田鼠','灯下小猫','溪谷小鸭','蘑菇伞小兔','薄荷色小蜥蜴','星点小鼹鼠'];
-  while(pickedAnimals.length<3){const n=tripNo*3+pickedAnimals.length;const species=['squirrel','deer','frog','bird','rabbit','cat','duck','hedgehog','turtle','otter'][n%10];const name=animalNames[n%animalNames.length];pickedAnimals.push({id:`trip_generated_animal_${tripNo}_${pickedAnimals.length}`,name,species,mood:`刚从${theme}附近旅行回来，喜欢把沿途细小的新发现讲给朋友听。`,accept:`${name}把旅行小包放在花园门边，好奇地打量了一圈，愿意留下来分享${theme}的见闻。`,decline:`${name}还想在${theme}附近多走一小段路，便先把邀请收好，约好改天再来。`,line:`${name}停下来观察花叶，像是发现了一个新的小秘密。`,palette:{fur:['#b8a28a','#91a99b','#c9b7d2','#d6b36f','#a6ad83'][n%5],light:'#f1e8d8',edge:'#6e6a58'}});}
-  // 新加入的动物名称必须全局唯一，每只动物都有按身份单独绘制的图案，不复用普通物种剪影。
-  const animalNamePool=new Set([...visitorFriends,...(data.discoveredAnimals||[])].filter(a=>a&&a.name).map(a=>String(a.name)));
-  for(const a of pickedAnimals){const original=String(a.name||'旅行小动物');a.name=uniqueAnimalName(original,a.id,animalNamePool);a.travelArtSvg=travelAnimalArt(a);}
-  data.travelUsedAnimalIds.push(...pickedAnimals.filter(x=>animalMap.has(x.id)).map(x=>x.id));
-  // 礼物每次至少 10 件，素材池不足时生成新旅行纪念品，保证每趟都有新增收藏。
-  const giftNames=['雨痕蓝釉陶片','野蔷薇压花书签','月相银线胸针','海盐结晶玻璃坠','亚麻绳结小挂饰','银杏叶脉拓印笺','溪石釉变小碟','莓果色刺绣徽章','旧铜叶形印章','星屑压花纸灯','青柠釉小陶铃','紫藤纹织物香囊','琥珀树脂昆虫标本','山茶花刺绣布贴','潮汐纹玻璃镇纸','云母片拼贴画','木刻小鸟藏书票','蓝莓灰手工蜡烛台','蕨叶黄铜书夹','野蜂蜜色陶珠手链','碎花布拼接小包','海风纹手绘磁片','苔藓拓印小画','雾紫手捻棉线团','柚木雕花小梳'];
-  const giftArts=['手工烧制的薄陶片，釉面有雨滴般的细小斑点，边缘保留自然起伏。','用真实植物压印的书签，叶脉清楚，背面有一行手写采集日期。','银色细线绕成不规则月相，别针背面带着手工锤打留下的浅纹。','半透明玻璃坠里封着细小气泡，转动时会折出不同的海水色。','亚麻线与旧木珠交错打结，结尾留着短短的流苏。','以银杏叶脉拓印在纤维纸上，墨色由浓至淡，像秋日的影子。','小碟采用溪石釉，边缘有一圈深色流釉，中心呈现细碎矿物斑点。','布面徽章以莓果红和暗金线绣成，针脚细密却保留手作的微小不齐。','木柄印章刻着一枚旧邮票式叶片纹样，握柄被磨得温润。','半透明手工纸折成小灯罩，里面的花瓣纤维在灯光下若隐若现。'];
-  while(pickedGifts.length<10){const i=pickedGifts.length,idx=(tripNo*3+i)%giftNames.length,id=`trip_generated_gift_${tripNo}_${i+1}`;const specs=[['纸品收藏','bookmark'],['金工饰物','charm'],['玻璃工艺','glass'],['陶器','plate'],['手工织物','patch'],['花园装饰','mosaic'],['手工文具','wood'],['纸艺','lantern'],['旅行纪念','keepsake'],['陶器','vase']];const spec=specs[idx%specs.length];const storyBits=[`摊主把${giftNames[idx]}拿到窗边，光线穿过材料时，藏在里面的纹理才显出来。`,`我先听店主讲完它的做法，再看了看边角和背面。它不是成批做出来的完美模样，正因为有一点点不同，才让我记住了它。`,`那间小店没有挂醒目的招牌，桌上却摆着许多细致的小东西。我在其中挑了这件，想把那一刻安静的好奇也一并带回来。`,`我把它放在掌心里看了好一会儿，发现颜色会随着光线变化。离开前，我记下了店铺所在的小巷，盼着以后还能再遇见那位手艺人。`,`它的来历并不传奇：有人选料、打磨、缝制，再耐心地把最后一道工序做好。我喜欢这种认真，于是把它收进旅行包。`];pickedGifts.push({id,name:giftNames[idx],desc:giftArts[idx%giftArts.length],kind:spec[0],source:`${theme}旧街手作铺的一位小动物朋友`,story:`“${storyBits[(tripNo+i)%storyBits.length]}我想让它带着自己的来处来到花园，而不是只做一件没有故事的装饰。${['包装纸上还留着淡淡的植物香。','底部有一枚很小的手作印记。','边缘的细微起伏让它看起来更像独一件的作品。','我用柔软的棉纸把它包好，避免路上磕碰。','它附着一张写有材料与制作日期的小卡片。'][(tripNo+i)%5]}这份礼物的故事，就从这里继续。”`,artType:spec[1]});}
-  // 礼物名称也不能重复，新旅行礼物根据具体物件名称绘制对应图案，避免名称与图形不相符。
-  const giftNamePool=new Set([...gifts,...(data.owned||[])].filter(g=>g&&g.name).map(g=>String(g.name)));
-  for(let i=0;i<pickedGifts.length;i++){const g=pickedGifts[i];g.name=uniqueGiftName(g.name,g.id,giftNamePool);if(!visitorFriends.some(a=>a&&a.name&&String(g.source||'').includes(a.name))){const owner=pickedAnimals[i%Math.max(1,pickedAnimals.length)];if(owner)g.source=`${owner.name}在${theme}挑选并带回`; }g.travelArtSvg=travelGiftArt(g);}
-  data.travelUsedGiftIds.push(...pickedGifts.filter(x=>giftMap.has(x.id)).map(x=>x.id));
-  data.travelUsedTaskNames.push(...Object.values(taskPack).flat().map(t=>String(t[0])));
-  tripPack={id:`random_${version}_${tripNo}`,gifts:pickedGifts,animals:pickedAnimals,tasks:taskPack,
-   departureTexts:copyPool('departureTexts'),journeyTexts:copyPool('journeyTexts'),returnTexts:copyPool('returnTexts'),story:`朋友们从${theme}带回了新动物、旅行纪念品，以及六个模块各十条新行动。`};
-  data.travelTripCount=tripNo;
-  save();
- }else{tripPack=sourcePack;}
+  if(!legacyUsedNames.size){const oldCount=Math.min(Number(data.travelTripCount)||0,actionRounds.length);for(const round of actionRounds.slice(0,oldCount))if(round.id)data.travelUsedActionRoundIds.push(round.id);}
+  data.travelUsedActionRoundIds=[...new Set(data.travelUsedActionRoundIds)];
+  data.travelActionRoundMigrationDone=true;
+ }
+ const chosenRound=actionRounds.find(round=>round&&round.id&&!data.travelUsedActionRoundIds.includes(round.id));
+ const taskPack={};
+ for(const k of ['bed','sit','stand','room','out','sleep']){
+  taskPack[k]=chosenRound&&chosenRound.tasks&&Array.isArray(chosenRound.tasks[k])?chosenRound.tasks[k].slice(0,10).map(t=>[String(t[0]),String(t[1])]):[];
+ }
+ if(chosenRound&&chosenRound.id)data.travelUsedActionRoundIds.push(chosenRound.id);
+ // 奖励 ID 在合并前先写入存档，避免刷新或下次旅行重复发放。
+ data.travelUsedGiftIds.push(...pickedGifts.map(x=>x.id));
+ data.travelUsedAnimalIds.push(...pickedAnimals.map(x=>x.id));
+ data.travelUsedTaskNames.push(...Object.values(taskPack).flat().map(t=>String(t[0])));
+ const animalNamePool=new Set([...visitorFriends,...(data.discoveredAnimals||[])].filter(a=>a&&a.name).map(a=>String(a.name)));
+ for(const a of pickedAnimals){a.name=uniqueAnimalName(String(a.name||'旅行小动物'),a.id,animalNamePool);a.travelArtSvg=travelAnimalArt(a);}
+ const giftNamePool=new Set([...gifts,...(data.owned||[])].filter(g=>g&&g.name).map(g=>String(g.name)));
+ for(let i=0;i<pickedGifts.length;i++){
+  const g=pickedGifts[i];g.name=uniqueGiftName(String(g.name||'旅行纪念品'),g.id,giftNamePool);
+  if(!visitorFriends.some(a=>a&&a.name&&String(g.source||'').includes(a.name))){const owner=pickedAnimals[i%Math.max(1,pickedAnimals.length)];if(owner)g.source=`${owner.name}挑选并带回`;}
+  g.travelArtSvg=travelGiftArt(g);
+ }
+ tripPack={id:`random_${version}_${tripNo}`,gifts:pickedGifts,animals:pickedAnimals,tasks:taskPack,
+  departureTexts:copyPool('departureTexts'),journeyTexts:copyPool('journeyTexts'),returnTexts:copyPool('returnTexts'),
+  story:`朋友们从${theme}带回了${pickedGifts.length}件新礼物、${pickedAnimals.length}位新伙伴${chosenRound?'和一组新的小行动':'。这次没有新的小行动可带回'}。`};
+ data.travelTripCount=tripNo;
+ save();
  const merged=mergeTravelPack(tripPack);
  // 旅行团每次带回每模块 10 条新行动：与上一趟尚未完成的行动合并，不覆盖旧池。
  // 已完成的旧行动从待办池中移除，新行动加入后统一随机抽取 3 条展示，避免必须先做完新一批才能看到旧任务。
@@ -994,26 +1001,7 @@ async function travelTrip(){
    data.activeTravelTaskDone[k]=[];
   }
  }
- // 每次旅行团归来，为本次同行的小动物增加一版个人语言素材，版本保存在游戏存档中。
- data.indoorLanguageVersions??={};
- visitorFriends.forEach(a=>{const n=a&&a.name;if(!n)return;data.indoorLanguageVersions[n]=(Number(data.indoorLanguageVersions[n])||0)+1;});
- // 每次旅行都为本次新增/同行动物追加独立的语言文案版本，避免三版素材用尽后不再增长。
- data.indoorGeneratedLanguageVersions??=[];
- const languageBase=[...indoorTravelLanguageVersions,...data.indoorGeneratedLanguageVersions];
- (tripPack.animals||[]).forEach((a,i)=>{
-  const base=[...languageBase].reverse().find(v=>v&&v.species===a.species)||languageBase[0];
-  if(!base)return;
-  const v=JSON.parse(JSON.stringify(base));
-  v.id=`generated_trip_${data.travelTripCount||Date.now()}_${String(a.id||i).replace(/[^\w-]/g,'_')}`;
-  v.tripId=`generated_trip_${data.travelTripCount||Date.now()}`;v.tripDay=1;v.tripLabel='旅途见闻';v.animalName=a.name;v.species=a.species;
-  v.travelMemory=`${a.name}从${data.travelTripTheme||'远方'}带回的新见闻：沿途遇见了新的颜色、声音与手作细节，也把一段慢慢走过的路记进旅行册。`;
-  v.chat=v.chat||{};v.chat.available='我刚好把手边的事放下啦。现在可以听你说几句。';v.chat.availableCall='我把手边的事安顿好了，现在有空接你的电话，可以好好聊一会儿。';v.chat.note='今天也可以慢慢聊几句。';
-  v.call=v.call||{};v.call.humor=({fox:'我刚认真计划了今天，计划里最重要的一项是记得吃点好吃的。',rabbit:'我准备了一份胡萝卜清单，写完才发现清单上只有“胡萝卜”三个字。非常高效。',bird:'今日飞行报告：起飞成功，降落成功，途中忘记自己原本要去哪儿。',hedgehog:'我把茶点藏得太仔细，最后连自己都找不到。现在我决定给茶点画张地图。',turtle:'我的计划写得很满，第一项是：给计划留一点空白。',otter:'我刚刚想帅气地跳进水里，结果先把自己的尾巴打湿了。请替我保密。',sheep:'我找了半天的毛线团，最后发现它被我自己压在围巾下面了。',raccoon:'我列了个“不要忘记的事”清单，结果把清单忘在了桌上。只好再列一张。'})[a.species]||'我刚想好好做一件事，结果先忘了自己要做什么。';v.call.story=storiesForAnimal(a.species);
-  data.indoorGeneratedLanguageVersions.push(v);
- });
- const mergedLanguageVersions=new Map(indoorTravelLanguageVersions.filter(v=>v&&v.id).map(v=>[v.id,v]));
- for(const v of data.indoorGeneratedLanguageVersions)if(v&&v.id)mergedLanguageVersions.set(v.id,v);
- indoorTravelLanguageVersions=[...mergedLanguageVersions.values()];
+ // 小动物聊天文案保持固定；新增动物的专属文案在解锁时建立，不随旅行次数追加版本。
  save();
  const allReturnTexts=tripPack&&Array.isArray(tripPack.returnTexts)?tripPack.returnTexts:[];
  const batchCopy=allReturnTexts.length?chooseFreshReply('travel_return_random_pool',allReturnTexts,allReturnTexts.length):null;
@@ -1658,8 +1646,9 @@ function openOwnedGiftStory(g){document.getElementById('modal').innerHTML=`<div 
 function renderCalendar(){let y=month.getFullYear(),m=month.getMonth();document.getElementById('monthTitle').textContent=`${y}年 ${m+1}月`;let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),grid=document.getElementById('calendarGrid');grid.innerHTML=['日','一','二','三','四','五','六'].map(x=>`<div>${x}</div>`).join('');for(let i=0;i<first;i++)grid.innerHTML+='<div></div>';for(let d=1;d<=days;d++){let key=iso(new Date(y,m,d)),has=(data.events[key]||[]).length;grid.innerHTML+=`<button class="${has?'has':''} ${key===selectedDay?'chosen':''}" data-day="${key}">${d}${has?' ·':''}</button>`}grid.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=b.dataset.day;renderCalendar()});document.getElementById('dayTitle').textContent=selectedDay+' 的小记忆';let ev=data.events[selectedDay]||[];document.getElementById('dayDetails').innerHTML=ev.length?'<ul class="detail-list">'+ev.map(e=>`<li>${indoorEscape(e.time||'')} ${indoorEscape(e.text||'')}</li>`).join('')+'</ul>':'这一天暂时没有留下手记。空白也属于故事的一部分，不必补写，也不用为没有来过的日子解释。'}
 function renderAll(){if(data.gardenBuilt){try{renderScene()}catch(err){console.error('Echo’s Garden：花园绘制失败',err);const box=document.getElementById('scene');if(box){try{box.innerHTML=sceneSVG();enableRabbitDragging(box.querySelector('svg'))}catch(fallbackErr){console.error('Echo’s Garden：备用花园绘制也失败',fallbackErr);}}}}try{renderTasks()}catch(err){console.error('Echo’s Garden：行动区加载失败',err)}try{renderCollection()}catch(err){console.error('Echo’s Garden：收藏加载失败',err)}try{renderPocket()}catch(err){console.error('Echo’s Garden：收纳柜加载失败',err)}try{renderVisitors()}catch(err){console.error('Echo’s Garden：访客区加载失败',err)}try{renderCalendar()}catch(err){console.error('Echo’s Garden：日历加载失败',err)}try{renderIndoors()}catch(err){console.error('Echo’s House：室内消息加载失败',err)}const label=document.getElementById('todayLabel');if(label)label.textContent=new Date().toLocaleDateString('zh-CN',{month:'short',day:'numeric',weekday:'short'})}
 // 建造按钮通过 HTML onclick 直接调用，避免动态重绘后事件监听丢失。
-document.getElementById('gardenTimeSelect').value=data.gardenTimeMode||'auto';document.getElementById('gardenTimeSelect').addEventListener('change',e=>{data.gardenTimeMode=e.target.value;save();if(data.gardenBuilt)renderScene()});
-let observedLocalDate=iso(new Date());setInterval(()=>{const now=new Date(),localDate=iso(now);if(data.gardenBuilt&&(data.gardenTimeMode||'auto')==='auto')renderScene();if(localDate!==observedLocalDate){observedLocalDate=localDate;month=new Date(now.getFullYear(),now.getMonth(),1);selectedDay=localDate;todayDone();renderAll()}},60000);
+// 花园时段固定跟随设备当地时间；旧存档中的手动时段设置不再生效。
+data.gardenTimeMode='auto';save();
+let observedLocalDate=iso(new Date());setInterval(()=>{const now=new Date(),localDate=iso(now);if(data.gardenBuilt)renderScene();if(localDate!==observedLocalDate){observedLocalDate=localDate;month=new Date(now.getFullYear(),now.getMonth(),1);selectedDay=localDate;todayDone();renderAll()}},60000);
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));document.querySelector('.app')?.classList.toggle('garden-page-active',b.dataset.view==='garden');if(b.dataset.view==='calendar')renderCalendar();if(b.dataset.view==='indoors')renderIndoors()});document.querySelectorAll('#states button').forEach(b=>b.onclick=()=>{data.state=b.dataset.state;save();makeTasks();renderTasks()});document.getElementById('newTasks').onclick=()=>{makeTasks();renderTasks()};document.getElementById('travelBtn').onclick=travelTrip;document.getElementById('prevMonth').onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar()};document.getElementById('nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar()};
 
 // 恢复此前旅行解锁、保存在本机的动物朋友，避免刷新后丢失。
