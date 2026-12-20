@@ -1444,28 +1444,31 @@ function indoorPickLine(friend,kind,channel='chat',templateKey='default',templat
  const baseIndex=Math.abs(templateHash+nameHash+version*11)%pool.length;
  const slot=Math.max(0,Number(templateSlot)||0);
  const pick=pool[(baseIndex+slot)%pool.length];
- return pick;
+ return indoorSanitizeAnimalText(friend,pick);
 }
 function indoorStableChoice(friend,key,lines){
  const source=`${friend.name}|${friend.species}|${key}|${indoorLanguageVersion(friend)}`;
  const hash=source.split('').reduce((n,c)=>(n*31+c.charCodeAt(0))%1000000007,7);
  return lines[Math.abs(hash)%lines.length];
 }
-// 金盏花小鸭的动态文案按语义修正标点，不机械地把所有分号替换成逗号。
-function indoorSanitizeDuckText(friend,text){
- if(!friend||friend.species!=='duck'||typeof text!=='string')return text;
+// 所有动物的动态回复统一做语义化标点检查。只修正明显不顺的连接，不机械替换所有分号；引出小故事等内容的冒号保留。
+function indoorSanitizeAnimalText(friend,text){
+ if(typeof text!=='string')return text;
  return text
-  // 前句说明当前不方便通话，后句说明稍后回电，是两个完整意思，用句号更清楚。
-  .replace(/不方便好好通话[；;]\s*(等(?:把|到|我把|我忙完)[^。！？；;]{0,60}(?:再|就)[^。！？；;]{0,30})/g,'不方便好好通话。$1')
+  // “不方便通话；等忙完再联系”属于口语里的前后两句，用句号更自然。
+  .replace(/(不方便(?:好好)?通话)[；;]\s*(?=(?:等|忙完|晚些|晚点))/g,'$1。')
+  .replace(/([^。！？；;]{0,32}(?:不方便|抽不开身|没法好好通话|暂时不能通话)[^。！？；;]{0,24})[；;]\s*(?=(?:等|忙完|等到|等我|晚些|晚点))/g,'$1。')
+  // 句号、问号或感叹号已经结束一句时，不再接分号；保留原有句末标点。
   .replace(/([。！？])\s*[；;]\s*/g,'$1 ')
-  // 清理重复的系统状态说明，避免角色台词后再追加同义解释。
-  .replace(/(?:它现在有一点事情要忙[，,、]?\s*等方便时再聊就好|它现在有一点事情要忙，等方便时再聊就好)[。！!]?/g,'')
+  // 删除重复的系统状态补充，避免动物说完自己的话后又重复解释忙碌状态。
+  .replace(/它现在有一点事情要忙[，,、]?\s*等方便时再聊就好[。！!]?/g,'')
+  // 只合并重复的逗号、顿号和句末标点，不碰冒号，避免破坏“我讲个小故事：……”的引出结构。
   .replace(/([，、。！？])\1+/g,'$1')
   .replace(/^[，、。！？\s]+|[，、\s]+$/g,'').trim();
 }
 const indoorAvailabilityReplyRaw=indoorAvailabilityReply;
 indoorAvailabilityReply=function(friend,channel='chat',availability=indoorAvailability(friend),templateKey=''){
- return indoorSanitizeDuckText(friend,indoorAvailabilityReplyRaw(friend,channel,availability,templateKey));
+ return indoorSanitizeAnimalText(friend,indoorAvailabilityReplyRaw(friend,channel,availability,templateKey));
 };
 function indoorReply(friend,kind='message'){
  const availability=indoorAvailability(friend);const channel=kind==='call'?'call':'chat';
@@ -1493,7 +1496,7 @@ function sendIndoorMessage(friend,text,templateKind=null,templateKey='manual',te
  };
  const profile=chatReplies[friend.species]||chatReplies.rabbit;
  const key=['chat_time','chat_call','chat_later'].includes(templateKey)?templateKey:(/打个电话|电话/.test(clean)?'chat_call':/晚一点|晚些|忙/.test(clean)?'chat_later':'chat_time');
- replyText=indoorAvailabilityReply(friend,key==='chat_call'?'call':'chat',availability,key);
+ replyText=indoorSanitizeAnimalText(friend,indoorAvailabilityReply(friend,key==='chat_call'?'call':'chat',availability,key));
  // 将同一天的消息与回复写入游戏日历，不单独建立记忆库。
  record('indoor_message',`${friend.name}回复：${replyText}`,{name:friend.name,from:'friend',messageText:replyText});
 }
@@ -1560,8 +1563,8 @@ function openLittleCall(friend){
  let callRecorded=false;const states=[{key:'afraid',label:'我现在有点害怕',templateKey:'call_afraid'},{key:'lonely',label:'我有些孤单',templateKey:'call_lonely'},{key:'sad',label:'我好难过',templateKey:'call_sad'},{key:'story',label:'给我讲个温柔的小故事',templateKey:'call_story'},{key:'humor',label:'说点有趣的吧',templateKey:'call_humor'},{key:'quiet',label:'我不想说话，只想有谁陪着',templateKey:'call_quiet_company'}];
  const speciesReplies=indoorCallReplies[friend.species]||indoorCallReplies.rabbit;
  const callOpeningLines={fox:'我在这儿呢。怎么啦？你现在心里是什么感觉，愿意跟我说说吗？',rabbit:'我在呢。你现在是什么感觉？慢慢告诉我吧，我会认真听。',bird:'我听见你啦。我就在这里陪着你，现在心里是什么感觉？可以说给我听。',hedgehog:'我在这儿。你现在感觉怎么样？不用急，慢慢说，我听着。',turtle:'我在这里陪你。你此刻是什么感觉？我们可以慢慢说，不着急。',otter:'我在呀！你现在心里怎么样？说给我听听，我陪着你。',sheep:'我在呢，别着急。你现在是什么感觉？愿意的话，慢慢讲给我听。',raccoon:'我在这儿听着呢。你现在是什么感觉？从哪里开始说都可以。',duck:'我在呢！你现在心里是什么感觉？慢慢告诉我，我陪你听、陪你说。',bear:'我在呢。你现在感觉怎么样？慢慢说，我会在这里陪着你。',mouse:'我在这儿呢。你现在是什么感觉？哪怕只是一点点，也可以告诉我。',rat:'我在，放心说。你现在是什么感觉？咱们可以一起理一理。',badger:'我在这儿。现在感觉怎么样？有话就慢慢说，我听着呢。',owl:'我在听。你现在是什么感觉？不必急着整理好语言，慢慢告诉我。',seal:'我在呀，先靠岸歇一会儿。你现在是什么感觉？我陪你慢慢说。',lizard:'我在这儿陪你呢。你现在心里是什么感觉？可以慢慢告诉我。',deer:'我在这里。你现在是什么感觉？慢慢说就好，我会认真听。',squirrel:'我在呢！先把手边的事放一放，你现在是什么感觉？说给我听吧。',frog:'我在这儿呢。你现在心里怎么样？不急，我们慢慢说。',cat:'我在呢。你现在是什么感觉？想说多少都可以，我会陪着你。'};
- const renderCall=(last='')=>{last=indoorSanitizeDuckText(friend,last);document.getElementById('modal').innerHTML=`<div class="muted">打电话</div><div class="call-screen">${visitorArt(friend,0)}<h2 style="margin:12px 0 5px">${indoorEscape(friend.name)}</h2><p class="muted">${last?indoorEscape(last):indoorEscape(callOpeningLines[friend.species]||callOpeningLines.rabbit)}</p><p class="muted"><span class="call-pulse"></span>正在和${indoorEscape(friend.name)}通话</p><div class="call-choices">${states.map((x,i)=>`<button type="button" data-call-choice="${i}">${x.label}</button>`).join('')}</div></div><div class="modal-actions"><button class="action" id="endLittleCall">结束通话</button></div>`;
-  document.querySelectorAll('[data-call-choice]').forEach(b=>b.onclick=()=>{const choice=states[Number(b.dataset.callChoice)];const travelVersion=indoorPickTravelVersion(friend,'call');const line=(travelVersion&&travelVersion.call&&travelVersion.call[choice.key])||speciesReplies[choice.key]||'我在听呢。你可以慢慢说，我会陪着你。';const version=travelVersion?travelVersion.tripDay:indoorLanguageVersion(friend);
+ const renderCall=(last='')=>{last=indoorSanitizeAnimalText(friend,last||callOpeningLines[friend.species]||callOpeningLines.rabbit);document.getElementById('modal').innerHTML=`<div class="muted">打电话</div><div class="call-screen">${visitorArt(friend,0)}<h2 style="margin:12px 0 5px">${indoorEscape(friend.name)}</h2><p class="muted">${indoorEscape(last)}</p><p class="muted"><span class="call-pulse"></span>正在和${indoorEscape(friend.name)}通话</p><div class="call-choices">${states.map((x,i)=>`<button type="button" data-call-choice="${i}">${x.label}</button>`).join('')}</div></div><div class="modal-actions"><button class="action" id="endLittleCall">结束通话</button></div>`;
+  document.querySelectorAll('[data-call-choice]').forEach(b=>b.onclick=()=>{const choice=states[Number(b.dataset.callChoice)];const travelVersion=indoorPickTravelVersion(friend,'call');const line=indoorSanitizeAnimalText(friend,(travelVersion&&travelVersion.call&&travelVersion.call[choice.key])||speciesReplies[choice.key]||'我在听呢。你可以慢慢说，我会陪着你。');const version=travelVersion?travelVersion.tripDay:indoorLanguageVersion(friend);
   record('call',`打电话时，你对${friend.name}说「${choice.label}」，${friend.name}回应：${line}`,{friendName:friend.name,callOutcome:'interaction',feeling:choice.label,templateKey:choice.templateKey,languageVersion:version,languageVersionId:travelVersion?.id||null,tripId:travelVersion?.tripId||null});renderCall(line);});
   document.getElementById('endLittleCall').onclick=()=>{if(!callRecorded){record('call',`你和${friend.name}结束了一次电话陪伴。`,{friendName:friend.name,callOutcome:'completed'});callRecorded=true;}delete indoorCallSessionVersions[friend.name];openIndoorChat(friend.name)};
  };
